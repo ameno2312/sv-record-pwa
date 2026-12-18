@@ -1,36 +1,40 @@
 // === MASUKKAN KUNCI SUPABASE KAMU DI SINI ===
-const SUPABASE_URL = 'https://vxyzqbafhvvvkifrowgq.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_4mv9LhfeVQCvUYnUtFNh7Q_WnfAg-Ps';
+const SUPABASE_URL = 'TUKAR_DENGAN_PROJECT_URL_KAMU';
+const SUPABASE_ANON_KEY = 'TUKAR_DENGAN_ANON_PUBLIC_KEY_KAMU';
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// Elemen UI
-const authSection = document.getElementById('auth-section');
-const appSection = document.getElementById('app-section');
-const userEmailSpan = document.getElementById('user-email');
-const logsContainer = document.getElementById('logs-container');
-const authMsg = document.getElementById('auth-msg');
+// State
+let allStaff = [];
+let dayLeaves = [];
+let currentShift = 'A';
 
-// 1. Semak status login bila app dibuka
+const LEAVE_LABELS = {
+  MC: { label: 'Sick Leave (MC)', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/30' },
+  EL: { label: 'Emergency Leave (EL)', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
+  AL: { label: 'Annual Leave (AL)', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/30' },
+  UL: { label: 'Unpaid Leave (UL)', cls: 'bg-purple-500/20 text-purple-300 border-purple-500/30' }
+};
+
+// ===== AUTH =====
 async function checkSession() {
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (session) {
-    authSection.classList.add('hidden');
-    appSection.classList.remove('hidden');
-    userEmailSpan.textContent = session.user.email;
-    fetchLogs();
+    document.getElementById('auth-section').classList.add('hidden');
+    document.getElementById('app-section').classList.remove('hidden');
+    document.getElementById('settings-email').textContent = session.user.email;
+    await refreshAllData();
   } else {
-    authSection.classList.remove('hidden');
-    appSection.classList.add('hidden');
+    document.getElementById('auth-section').classList.remove('hidden');
+    document.getElementById('app-section').classList.add('hidden');
   }
 }
 
-// 2. Fungsi Sign In
 document.getElementById('btn-login').addEventListener('click', async () => {
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
+  const authMsg = document.getElementById('auth-msg');
   authMsg.textContent = 'Sedang log masuk...';
-  
   const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
   if (error) {
     authMsg.textContent = 'Ralat: ' + error.message;
@@ -40,78 +44,277 @@ document.getElementById('btn-login').addEventListener('click', async () => {
   }
 });
 
-// 3. Fungsi Logout
 document.getElementById('btn-logout').addEventListener('click', async () => {
   await supabaseClient.auth.signOut();
   checkSession();
 });
 
-// 4. Tambah Rekod Baru ke Supabase
-document.getElementById('log-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const { data: { user } } = await supabaseClient.auth.getUser();
-  if (!user) return;
+// ===== NAVIGATION =====
+const tabTitles = {
+  home: 'Dashboard',
+  attendance: 'Attendance & Cuti',
+  staff: 'Staff Information',
+  settings: 'Settings'
+};
 
-  const newLog = {
-    user_id: user.id,
-    log_date: document.getElementById('log-date').value,
-    category: document.getElementById('log-category').value,
-    staff_name: document.getElementById('staff-name').value.trim(),
-    department: document.getElementById('department').value,
-    notes: document.getElementById('notes').value.trim()
-  };
-
-  const { error } = await supabaseClient.from('supervisor_logs').insert([newLog]);
-  if (error) {
-    alert('Gagal simpan: ' + error.message);
-  } else {
-    document.getElementById('log-form').reset();
-    document.getElementById('log-date').valueAsDate = new Date();
-    fetchLogs();
-  }
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.tab;
+    ['home', 'attendance', 'staff', 'settings'].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+    });
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      const active = b.dataset.tab === target;
+      b.classList.toggle('text-blue-400', active);
+      b.classList.toggle('text-slate-400', !active);
+    });
+    document.getElementById('page-title').textContent = tabTitles[target];
+  });
 });
 
-// 5. Tarik & Papar Senarai Rekod
-async function fetchLogs() {
-  logsContainer.innerHTML = '<p class="text-sm text-slate-400">Memuatkan rekod...</p>';
-  const { data, error } = await supabaseClient
-    .from('supervisor_logs')
+// ===== DATA LOADING =====
+async function refreshAllData() {
+  const { data: staffData, error: staffErr } = await supabaseClient
+    .from('staff_masterlist')
     .select('*')
-    .order('created_at', { ascending: false })
-    .limit(30);
+    .order('staff_no', { ascending: true });
+
+  if (staffErr) {
+    alert('Ralat Masterlist: ' + staffErr.message);
+    return;
+  }
+  allStaff = staffData || [];
+  populateStaffDropdowns();
+  renderStaffList();
+  await loadDayLeaves();
+}
+
+function getFilteredStaff() {
+  if (currentShift === 'ALL') return allStaff;
+  return allStaff.filter(s => s.shift === currentShift);
+}
+
+function populateStaffDropdowns() {
+  const list = getFilteredStaff();
+  const options = list.map(s =>
+    `<option value="${s.staff_no}">${s.name} — ${s.department} (Shift ${s.shift})</option>`
+  ).join('');
+  document.getElementById('leave-staff').innerHTML = `<option value="">-- Pilih Nama Staf --</option>` + options;
+  document.getElementById('log-staff').innerHTML = `<option value="">-- Staf (Pilihan) --</option>` + options;
+}
+
+async function loadDayLeaves() {
+  const selectedDate = document.getElementById('dash-date').value;
+  const { data, error } = await supabaseClient
+    .from('leave_records')
+    .select('*, staff_masterlist(*)')
+    .eq('leave_date', selectedDate)
+    .order('created_at', { ascending: false });
 
   if (error) {
-    logsContainer.innerHTML = `<p class="text-sm text-red-400">Ralat: ${error.message}</p>`;
+    console.error(error);
     return;
   }
+  dayLeaves = data || [];
+  renderDashboard();
+  renderRecentLeaves();
+}
 
-  if (!data || data.length === 0) {
-    logsContainer.innerHTML = '<p class="text-sm text-slate-400">Belum ada rekod disimpan.</p>';
+function renderDashboard() {
+  const shiftStaff = getFilteredStaff();
+  const shiftStaffNos = new Set(shiftStaff.map(s => s.staff_no));
+  const filteredLeaves = dayLeaves.filter(l => shiftStaffNos.has(l.staff_no));
+
+  const counts = { MC: 0, EL: 0, AL: 0, UL: 0 };
+  filteredLeaves.forEach(l => {
+    if (counts[l.leave_type] !== undefined) counts[l.leave_type]++;
+  });
+
+  const totalAbsent = filteredLeaves.length;
+  const totalPresent = Math.max(0, shiftStaff.length - totalAbsent);
+
+  document.getElementById('stat-present').textContent = totalPresent;
+  document.getElementById('stat-total').textContent = `/ ${shiftStaff.length} staf`;
+  document.getElementById('stat-mc').textContent = counts.MC;
+  document.getElementById('stat-el').textContent = counts.EL;
+  document.getElementById('stat-al').textContent = counts.AL;
+  document.getElementById('stat-ul').textContent = counts.UL;
+
+  const listEl = document.getElementById('dash-leave-list');
+  if (filteredLeaves.length === 0) {
+    listEl.innerHTML = `<p class="text-xs text-slate-400">Semua staf hadir (tiada rekod cuti/MC pada tarikh ini).</p>`;
     return;
   }
-
-  logsContainer.innerHTML = data.map(log => `
-    <div class="bg-slate-800 border border-slate-700 rounded-xl p-3 flex justify-between items-start gap-2">
-      <div>
-        <div class="flex items-center gap-2 mb-1">
-          <span class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-600/30 text-blue-300">${log.category}</span>
-          <span class="text-xs text-slate-400">${log.log_date}</span>
+  listEl.innerHTML = filteredLeaves.map(l => {
+    const meta = LEAVE_LABELS[l.leave_type] || { label: l.leave_type, cls: 'bg-slate-800 text-slate-300' };
+    return `
+      <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl p-3">
+        <div>
+          <p class="text-sm font-semibold text-white">${l.staff_masterlist?.name || '-'}</p>
+          <p class="text-[11px] text-slate-400">${l.staff_masterlist?.department || '-'} ${l.notes ? '• ' + l.notes : ''}</p>
         </div>
-        <p class="font-semibold text-white text-sm">${log.staff_name} <span class="text-slate-400 font-normal">(${log.department || '-'})</span></p>
-        ${log.notes ? `<p class="text-xs text-slate-300 mt-1">${log.notes}</p>` : ''}
+        <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg border ${meta.cls}">${l.leave_type}</span>
       </div>
-      <button onclick="deleteLog('${log.id}')" class="text-xs text-red-400 hover:text-red-300 px-2 py-1">Padam</button>
+    `;
+  }).join('');
+}
+
+function renderRecentLeaves() {
+  const el = document.getElementById('recent-leaves-list');
+  const shiftStaffNos = new Set(getFilteredStaff().map(s => s.staff_no));
+  const filtered = dayLeaves.filter(l => shiftStaffNos.has(l.staff_no));
+  if (filtered.length === 0) {
+    el.innerHTML = `<p class="text-xs text-slate-400">Tiada rekod cuti pada tarikh ini.</p>`;
+    return;
+  }
+  el.innerHTML = filtered.map(l => `
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-600/20 text-blue-300">${l.leave_type}</span>
+          <span class="text-[11px] text-slate-400">${l.leave_date}</span>
+        </div>
+        <p class="text-sm font-semibold text-white mt-1">${l.staff_masterlist?.name || '-'}</p>
+        <p class="text-[11px] text-slate-400">${l.staff_masterlist?.department || '-'} ${l.notes ? '• ' + l.notes : ''}</p>
+      </div>
+      <button onclick="deleteLeave('${l.id}')" class="text-xs text-rose-400 bg-rose-500/10 px-2.5 py-1.5 rounded-lg">Padam</button>
     </div>
   `).join('');
 }
 
-// 6. Padam Rekod
-window.deleteLog = async function(id) {
-  if (!confirm('Padam rekod ini?')) return;
-  await supabaseClient.from('supervisor_logs').delete().eq('id', id);
-  fetchLogs();
+function renderStaffList() {
+  const q = document.getElementById('staff-search').value.trim().toLowerCase();
+  const list = getFilteredStaff().filter(s =>
+    s.name.toLowerCase().includes(q) ||
+    s.department.toLowerCase().includes(q) ||
+    s.position.toLowerCase().includes(q)
+  );
+  document.getElementById('staff-count-label').textContent = list.length;
+  document.getElementById('staff-list-container').innerHTML = list.map(s => `
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+      <div>
+        <p class="text-sm font-semibold text-white">${s.name}</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">${s.department} • ${s.position}</p>
+      </div>
+      <span class="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-blue-300">Shift ${s.shift}</span>
+    </div>
+  `).join('');
+}
+
+// ===== MODAL DETAIL KATEGORI =====
+window.openSummaryModal = function(type) {
+  const shiftStaff = getFilteredStaff();
+  const shiftStaffNos = new Set(shiftStaff.map(s => s.staff_no));
+  const filteredLeaves = dayLeaves.filter(l => shiftStaffNos.has(l.staff_no));
+  const absentNos = new Set(filteredLeaves.map(l => l.staff_no));
+
+  const titleEl = document.getElementById('modal-title');
+  const bodyEl = document.getElementById('modal-body');
+
+  if (type === 'PRESENT') {
+    const presentStaff = shiftStaff.filter(s => !absentNos.has(s.staff_no));
+    titleEl.textContent = `Hadir / Masuk Kerja (${presentStaff.length})`;
+    bodyEl.innerHTML = presentStaff.map(s => `
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex justify-between items-center">
+        <div>
+          <p class="text-sm font-medium text-white">${s.name}</p>
+          <p class="text-[11px] text-slate-400">${s.department}</p>
+        </div>
+        <span class="text-[10px] text-emerald-400 font-semibold">HADIR</span>
+      </div>
+    `).join('');
+  } else {
+    const items = filteredLeaves.filter(l => l.leave_type === type);
+    const meta = LEAVE_LABELS[type];
+    titleEl.textContent = `${meta.label} (${items.length})`;
+    if (items.length === 0) {
+      bodyEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Tiada staf direkodkan dalam kategori ${type} pada tarikh ini.</p>`;
+    } else {
+      bodyEl.innerHTML = items.map(l => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex justify-between items-center">
+          <div>
+            <p class="text-sm font-medium text-white">${l.staff_masterlist?.name || '-'}</p>
+            <p class="text-[11px] text-slate-400">${l.staff_masterlist?.department || '-'} ${l.notes ? '• ' + l.notes : ''}</p>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-1 rounded border ${meta.cls}">${type}</span>
+        </div>
+      `).join('');
+    }
+  }
+  document.getElementById('detail-modal').classList.remove('hidden');
 };
 
-// Mula
-document.getElementById('log-date').valueAsDate = new Date();
+window.closeSummaryModal = function() {
+  document.getElementById('detail-modal').classList.add('hidden');
+};
+
+// ===== FORMS =====
+document.getElementById('leave-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  const staffNo = parseInt(document.getElementById('leave-staff').value);
+  if (!staffNo) return;
+
+  const payload = {
+    user_id: user.id,
+    staff_no: staffNo,
+    leave_date: document.getElementById('leave-date').value,
+    leave_type: document.getElementById('leave-type').value,
+    notes: document.getElementById('leave-notes').value.trim()
+  };
+
+  const { error } = await supabaseClient.from('leave_records').insert([payload]);
+  if (error) {
+    alert(error.code === '23505' ? 'Staf ini sudah ada rekod cuti pada tarikh tersebut!' : 'Ralat: ' + error.message);
+  } else {
+    document.getElementById('leave-notes').value = '';
+    document.getElementById('leave-staff').value = '';
+    document.getElementById('dash-date').value = payload.leave_date;
+    await loadDayLeaves();
+    alert('Rekod cuti berjaya disimpan!');
+  }
+});
+
+document.getElementById('log-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  const staffNoVal = document.getElementById('log-staff').value;
+  const payload = {
+    user_id: user.id,
+    staff_no: staffNoVal ? parseInt(staffNoVal) : null,
+    log_date: document.getElementById('dash-date').value,
+    category: document.getElementById('log-category').value,
+    notes: document.getElementById('log-notes').value.trim()
+  };
+  const { error } = await supabaseClient.from('supervisor_logs').insert([payload]);
+  if (error) alert('Ralat: ' + error.message);
+  else {
+    document.getElementById('log-notes').value = '';
+    alert('Catatan SV disimpan!');
+  }
+});
+
+window.deleteLeave = async function(id) {
+  if (!confirm('Padam rekod cuti ini?')) return;
+  await supabaseClient.from('leave_records').delete().eq('id', id);
+  await loadDayLeaves();
+};
+
+// ===== EVENTS =====
+document.getElementById('global-shift').addEventListener('change', (e) => {
+  currentShift = e.target.value;
+  document.getElementById('header-shift-label').textContent = currentShift === 'ALL' ? 'Semua Shift' : `Shift ${currentShift}`;
+  populateStaffDropdowns();
+  renderStaffList();
+  renderDashboard();
+  renderRecentLeaves();
+});
+
+document.getElementById('dash-date').addEventListener('change', loadDayLeaves);
+document.getElementById('staff-search').addEventListener('input', renderStaffList);
+
+// ===== INIT =====
+const todayStr = new Date().toISOString().split('T')[0];
+document.getElementById('dash-date').value = todayStr;
+document.getElementById('leave-date').value = todayStr;
 checkSession();
