@@ -1,4 +1,4 @@
-// === MASUKKAN KUNCI SUPABASE KAMU DI SINI ===
+// === KUNCI SUPABASE KAMU ===
 const SUPABASE_URL = 'https://vxyzqbafhvvvkifrowgq.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_8TLdde97BQd_j--zVRJ1Lw_0LXAgFVx';
 
@@ -15,6 +15,39 @@ const LEAVE_LABELS = {
   AL: { label: 'Annual Leave (AL)', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/30' },
   UL: { label: 'Unpaid Leave (UL)', cls: 'bg-purple-500/20 text-purple-300 border-purple-500/30' }
 };
+
+// ===== CLEAR CACHE & FORCE REFRESH =====
+window.forceClearCacheAndReload = async function() {
+  const btn = document.getElementById('btn-clear-cache');
+  if (btn) {
+    btn.textContent = 'Sedang membuang cache...';
+    btn.disabled = true;
+  }
+
+  try {
+    if ('caches' in window) {
+      const cacheNames = await caches.keys();
+      await Promise.all(cacheNames.map(name => caches.delete(name)));
+    }
+    if ('serviceWorker' in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map(reg => reg.unregister()));
+    }
+    sessionStorage.clear();
+    window.location.href = window.location.pathname + '?v=' + Date.now();
+  } catch (err) {
+    alert('Gagal clear cache: ' + err.message);
+    if (btn) {
+      btn.textContent = '↻ Clear Cache & Refresh App';
+      btn.disabled = false;
+    }
+  }
+};
+
+const btnClearCache = document.getElementById('btn-clear-cache');
+if (btnClearCache) {
+  btnClearCache.addEventListener('click', window.forceClearCacheAndReload);
+}
 
 // ===== AUTH =====
 async function checkSession() {
@@ -248,6 +281,39 @@ window.closeSummaryModal = function() {
   document.getElementById('detail-modal').classList.add('hidden');
 };
 
+// ===== TAMBAH STAF BARU KE MASTERLIST =====
+window.openAddStaffModal = function() {
+  document.getElementById('new-staff-shift').value = currentShift === 'B' ? 'B' : 'A';
+  document.getElementById('add-staff-modal').classList.remove('hidden');
+};
+
+window.closeAddStaffModal = function() {
+  document.getElementById('add-staff-modal').classList.add('hidden');
+};
+
+document.getElementById('add-staff-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const maxNo = allStaff.reduce((max, s) => Math.max(max, s.staff_no || 0), 0);
+  const newStaff = {
+    staff_no: maxNo + 1,
+    name: document.getElementById('new-staff-name').value.trim().toUpperCase(),
+    gender: document.getElementById('new-staff-gender').value,
+    shift: document.getElementById('new-staff-shift').value,
+    department: document.getElementById('new-staff-dept').value,
+    position: document.getElementById('new-staff-pos').value
+  };
+
+  const { error } = await supabaseClient.from('staff_masterlist').insert([newStaff]);
+  if (error) {
+    alert('Gagal tambah staf: ' + error.message);
+  } else {
+    document.getElementById('add-staff-form').reset();
+    closeAddStaffModal();
+    await refreshAllData();
+    alert(`${newStaff.name} berjaya ditambah ke Masterlist (#${newStaff.staff_no})!`);
+  }
+});
+
 // ===== FORMS =====
 document.getElementById('leave-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -318,37 +384,3 @@ const todayStr = new Date().toISOString().split('T')[0];
 document.getElementById('dash-date').value = todayStr;
 document.getElementById('leave-date').value = todayStr;
 checkSession();
-// ===== TAMBAH STAF BARU KE MASTERLIST =====
-window.openAddStaffModal = function() {
-  document.getElementById('new-staff-shift').value = currentShift === 'B' ? 'B' : 'A';
-  document.getElementById('add-staff-modal').classList.remove('hidden');
-};
-
-window.closeAddStaffModal = function() {
-  document.getElementById('add-staff-modal').classList.add('hidden');
-};
-
-document.getElementById('add-staff-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  // Kira nombor staf seterusnya secara automatik (max + 1)
-  const maxNo = allStaff.reduce((max, s) => Math.max(max, s.staff_no || 0), 0);
-  const newStaff = {
-    staff_no: maxNo + 1,
-    name: document.getElementById('new-staff-name').value.trim().toUpperCase(),
-    gender: document.getElementById('new-staff-gender').value,
-    shift: document.getElementById('new-staff-shift').value,
-    department: document.getElementById('new-staff-dept').value,
-    position: document.getElementById('new-staff-pos').value
-  };
-
-  const { error } = await supabaseClient.from('staff_masterlist').insert([newStaff]);
-  if (error) {
-    alert('Gagal tambah staf: ' + error.message);
-  } else {
-    document.getElementById('add-staff-form').reset();
-    closeAddStaffModal();
-    await refreshAllData(); // Automatik kemas kini dropdown MC/Cuti & Dashboard
-    alert(`${newStaff.name} berjaya ditambah ke Masterlist (#${newStaff.staff_no})!`);
-  }
-});
