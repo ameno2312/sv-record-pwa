@@ -22,6 +22,71 @@
       font-size: 16px !important; /* Elak Safari iPhone auto-zoom */
     }
   </style>
+
+  <!-- FUNGSI CLEAR CACHE BERDIRI SENDIRI (TIDAK BERGANTUNG PADA APP.JS) -->
+  <script>
+    window.forceClearCacheAndReload = async function(btnEl) {
+      if (btnEl) {
+        btnEl.textContent = '⏳ Sedang membuang cache...';
+        btnEl.disabled = true;
+      }
+      var msgEl = document.getElementById('auth-msg');
+      if (msgEl) {
+        msgEl.className = 'text-xs text-center text-blue-400 min-h-[1rem]';
+        msgEl.textContent = 'Membersihkan cache & memuat turun versi terkini...';
+      }
+
+      async function doCleanup() {
+        try {
+          if ('caches' in window) {
+            var keys = await caches.keys();
+            await Promise.all(keys.map(function(k) { return caches.delete(k); }));
+          }
+        } catch (e) {}
+
+        try {
+          if ('serviceWorker' in navigator) {
+            var regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(function(r) { return r.unregister(); }));
+          }
+        } catch (e) {}
+
+        try {
+          localStorage.clear();
+          sessionStorage.clear();
+        } catch (e) {}
+
+        try {
+          var files = ['./', './index.html', './app.js', './sw.js', './manifest.json'];
+          await Promise.all(files.map(function(f) {
+            return fetch(f, { cache: 'reload' }).catch(function() {});
+          }));
+        } catch (e) {}
+      }
+
+      // Had masa 1.5 saat supaya tidak sangkut di Safari iOS/iPadOS
+      await Promise.race([
+        doCleanup(),
+        new Promise(function(resolve) { setTimeout(resolve, 1500); })
+      ]);
+
+      window.location.replace(window.location.pathname + '?v=' + Date.now() + '&cleared=1');
+    };
+
+    window.addEventListener('DOMContentLoaded', function() {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('cleared') === '1') {
+        var msgEl = document.getElementById('auth-msg');
+        if (msgEl) {
+          msgEl.className = 'text-xs text-center text-emerald-400 min-h-[1rem]';
+          msgEl.textContent = '✓ Cache dibersihkan! Versi terkini telah dimuatkan.';
+        }
+        params.delete('cleared');
+        var cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+        window.history.replaceState({}, '', cleanUrl);
+      }
+    });
+  </script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
 
@@ -36,23 +101,23 @@
         <p class="text-xs text-slate-400 mt-1">Goodwill Square Malaysia • PONSB TGM (TF2)</p>
       </div>
 
-      <div class="space-y-4">
+      <form id="login-form" class="space-y-4">
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">Email Supervisor</label>
-          <input id="email" type="email" placeholder="nama@email.com" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-3 text-white focus:outline-none focus:border-blue-500 transition" />
+          <input id="email" type="email" required placeholder="nama@email.com" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-3 text-white focus:outline-none focus:border-blue-500 transition" />
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">Kata Laluan</label>
-          <input id="password" type="password" placeholder="••••••••" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-3 text-white focus:outline-none focus:border-blue-500 transition" />
+          <input id="password" type="password" required placeholder="••••••••" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-3 text-white focus:outline-none focus:border-blue-500 transition" />
         </div>
-        <button id="btn-login" class="w-full bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold py-3.5 rounded-xl transition">
+        <button id="btn-login" type="submit" class="w-full bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold py-3.5 rounded-xl transition">
           Log Masuk
         </button>
         <p id="auth-msg" class="text-xs text-center text-red-400 min-h-[1rem]"></p>
-        <button id="btn-clear-cache" type="button" class="w-full bg-slate-800/70 hover:bg-slate-800 active:scale-[0.98] border border-slate-700/80 text-slate-300 text-xs font-medium py-2.5 rounded-xl transition">
+        <button id="btn-clear-cache" type="button" onclick="window.forceClearCacheAndReload(this)" class="w-full bg-slate-800/80 hover:bg-slate-800 active:scale-[0.98] border border-slate-700 text-slate-200 text-xs font-medium py-3 rounded-xl transition">
           ↻ Clear Cache &amp; Refresh App
         </button>
-      </div>
+      </form>
     </div>
   </div>
 
@@ -84,7 +149,7 @@
           <input id="dash-date" type="date" class="bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500" />
         </div>
 
-        <button onclick="openSummaryModal('PRESENT')" class="w-full text-left bg-gradient-to-br from-emerald-600/20 to-slate-900 border border-emerald-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
+        <button type="button" onclick="openSummaryModal('PRESENT')" class="w-full text-left bg-gradient-to-br from-emerald-600/20 to-slate-900 border border-emerald-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-xs font-medium text-emerald-300">Hadir / Masuk Kerja</p>
@@ -101,25 +166,25 @@
         </button>
 
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="openSummaryModal('MC')" class="text-left bg-slate-900 border border-rose-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
+          <button type="button" onclick="openSummaryModal('MC')" class="text-left bg-slate-900 border border-rose-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
             <p class="text-xs font-medium text-rose-300">Sick Leave (MC)</p>
             <p id="stat-mc" class="text-2xl font-bold text-white mt-1">0</p>
             <p class="text-[10px] text-slate-400 mt-1">Lihat nama →</p>
           </button>
 
-          <button onclick="openSummaryModal('EL')" class="text-left bg-slate-900 border border-amber-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
+          <button type="button" onclick="openSummaryModal('EL')" class="text-left bg-slate-900 border border-amber-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
             <p class="text-xs font-medium text-amber-300">Emergency (EL)</p>
             <p id="stat-el" class="text-2xl font-bold text-white mt-1">0</p>
             <p class="text-[10px] text-slate-400 mt-1">Lihat nama →</p>
           </button>
 
-          <button onclick="openSummaryModal('AL')" class="text-left bg-slate-900 border border-sky-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
+          <button type="button" onclick="openSummaryModal('AL')" class="text-left bg-slate-900 border border-sky-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
             <p class="text-xs font-medium text-sky-300">Annual Leave (AL)</p>
             <p id="stat-al" class="text-2xl font-bold text-white mt-1">0</p>
             <p class="text-[10px] text-slate-400 mt-1">Lihat nama →</p>
           </button>
 
-          <button onclick="openSummaryModal('UL')" class="text-left bg-slate-900 border border-purple-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
+          <button type="button" onclick="openSummaryModal('UL')" class="text-left bg-slate-900 border border-purple-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
             <p class="text-xs font-medium text-purple-300">Unpaid Leave (UL)</p>
             <p id="stat-ul" class="text-2xl font-bold text-white mt-1">0</p>
             <p class="text-[10px] text-slate-400 mt-1">Lihat nama →</p>
@@ -193,8 +258,13 @@
         </form>
 
         <div class="space-y-2">
-          <h3 class="text-sm font-semibold text-white">Rekod Cuti Terkini</h3>
+          <h3 class="text-sm font-semibold text-white">Rekod Cuti Pada Tarikh Ini</h3>
           <div id="recent-leaves-list" class="space-y-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold text-white">Catatan SV Pada Tarikh Ini</h3>
+          <div id="recent-logs-list" class="space-y-2"></div>
         </div>
       </section>
 
@@ -202,7 +272,7 @@
       <section id="tab-staff" class="hidden space-y-3">
         <div class="flex gap-2">
           <input id="staff-search" type="search" placeholder="Cari nama atau dept..." class="flex-1 rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-white focus:outline-none focus:border-blue-500" />
-          <button onclick="openAddStaffModal()" class="bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl whitespace-nowrap transition">
+          <button type="button" onclick="openAddStaffModal()" class="bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl whitespace-nowrap transition">
             + Tambah
           </button>
         </div>
@@ -220,13 +290,13 @@
 
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
           <h3 class="text-sm font-semibold text-white">Tindakan</h3>
-          <button onclick="refreshAllData()" class="w-full bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium py-3 rounded-xl transition">
+          <button type="button" onclick="refreshAllData()" class="w-full bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium py-3 rounded-xl transition">
             ↻ Muat Semula Data Terkini
           </button>
-          <button onclick="forceClearCacheAndReload()" class="w-full bg-slate-800/70 border border-slate-700 text-slate-300 text-sm font-medium py-3 rounded-xl transition">
+          <button type="button" onclick="window.forceClearCacheAndReload(this)" class="w-full bg-slate-800/70 border border-slate-700 text-slate-300 text-sm font-medium py-3 rounded-xl transition">
             🧹 Clear Cache &amp; Refresh App
           </button>
-          <button id="btn-logout" class="w-full bg-rose-600/20 border border-rose-500/40 text-rose-300 text-sm font-semibold py-3 rounded-xl transition">
+          <button id="btn-logout" type="button" class="w-full bg-rose-600/20 border border-rose-500/40 text-rose-300 text-sm font-semibold py-3 rounded-xl transition">
             Log Keluar
           </button>
         </div>
@@ -237,19 +307,19 @@
     <!-- ============ BOTTOM NAVIGATION BAR ============ -->
     <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800">
       <div class="max-w-lg mx-auto grid grid-cols-4 pt-2">
-        <button data-tab="home" class="nav-btn flex flex-col items-center gap-1 py-1 text-blue-400">
+        <button type="button" data-tab="home" class="nav-btn flex flex-col items-center gap-1 py-1 text-blue-400">
           <span class="text-lg">🏠</span>
           <span class="text-[10px] font-medium">Home</span>
         </button>
-        <button data-tab="attendance" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
+        <button type="button" data-tab="attendance" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
           <span class="text-lg">📝</span>
           <span class="text-[10px] font-medium">Attendance</span>
         </button>
-        <button data-tab="staff" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
+        <button type="button" data-tab="staff" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
           <span class="text-lg">👥</span>
           <span class="text-[10px] font-medium">Staff</span>
         </button>
-        <button data-tab="settings" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
+        <button type="button" data-tab="settings" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
           <span class="text-lg">⚙️</span>
           <span class="text-[10px] font-medium">Settings</span>
         </button>
@@ -262,7 +332,7 @@
     <div class="w-full max-w-lg bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 max-h-[80vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <h3 id="modal-title" class="text-base font-bold text-white">Senarai Staf</h3>
-        <button onclick="closeSummaryModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">✕</button>
+        <button type="button" onclick="closeSummaryModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">✕</button>
       </div>
       <div id="modal-body" class="overflow-y-auto pt-3 space-y-2 pb-6"></div>
     </div>
@@ -273,7 +343,7 @@
     <div class="w-full max-w-lg bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between pb-2 border-b border-slate-800">
         <h3 class="text-base font-bold text-white">Tambah Staf Baru</h3>
-        <button onclick="closeAddStaffModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">✕</button>
+        <button type="button" onclick="closeAddStaffModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">✕</button>
       </div>
 
       <form id="add-staff-form" class="space-y-3 pb-4">
@@ -341,10 +411,18 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <!-- MUAT APP.JS DENGAN CACHE-BUSTER DINAMIK -->
   <script>
+    (function() {
+      var s = document.createElement('script');
+      s.src = 'app.js?v=' + Date.now();
+      document.body.appendChild(s);
+    })();
+
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
+      navigator.serviceWorker.register('sw.js?v=4').then(function(reg) {
+        reg.update();
+      }).catch(function() {});
     }
   </script>
 </body>
