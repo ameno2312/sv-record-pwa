@@ -1,5 +1,5 @@
 // === MASUKKAN KUNCI SUPABASE KAMU DI SINI ===
-const SUPABASE_URL = 'https://vxyzqbafhvvvkifrowgq.supabase.co/rest/v1/';
+const SUPABASE_URL = 'https://vxyzqbafhvvvkifrowgq.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_4mv9LhfeVQCvUYnUtFNh7Q_WnfAg-Ps';
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
