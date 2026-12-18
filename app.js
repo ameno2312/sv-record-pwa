@@ -318,3 +318,37 @@ const todayStr = new Date().toISOString().split('T')[0];
 document.getElementById('dash-date').value = todayStr;
 document.getElementById('leave-date').value = todayStr;
 checkSession();
+// ===== TAMBAH STAF BARU KE MASTERLIST =====
+window.openAddStaffModal = function() {
+  document.getElementById('new-staff-shift').value = currentShift === 'B' ? 'B' : 'A';
+  document.getElementById('add-staff-modal').classList.remove('hidden');
+};
+
+window.closeAddStaffModal = function() {
+  document.getElementById('add-staff-modal').classList.add('hidden');
+};
+
+document.getElementById('add-staff-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  // Kira nombor staf seterusnya secara automatik (max + 1)
+  const maxNo = allStaff.reduce((max, s) => Math.max(max, s.staff_no || 0), 0);
+  const newStaff = {
+    staff_no: maxNo + 1,
+    name: document.getElementById('new-staff-name').value.trim().toUpperCase(),
+    gender: document.getElementById('new-staff-gender').value,
+    shift: document.getElementById('new-staff-shift').value,
+    department: document.getElementById('new-staff-dept').value,
+    position: document.getElementById('new-staff-pos').value
+  };
+
+  const { error } = await supabaseClient.from('staff_masterlist').insert([newStaff]);
+  if (error) {
+    alert('Gagal tambah staf: ' + error.message);
+  } else {
+    document.getElementById('add-staff-form').reset();
+    closeAddStaffModal();
+    await refreshAllData(); // Automatik kemas kini dropdown MC/Cuti & Dashboard
+    alert(`${newStaff.name} berjaya ditambah ke Masterlist (#${newStaff.staff_no})!`);
+  }
+});
