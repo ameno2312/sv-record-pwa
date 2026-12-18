@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SV Record - Shift A</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+
+  <!-- BAHAGIAN 1: LOGIN -->
+  <div id="auth-section" class="max-w-sm mx-auto pt-20 px-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl">
+      <h1 class="text-xl font-bold text-white mb-1">SV Record</h1>
+      <p class="text-xs text-slate-400 mb-6">Log masuk Supervisor untuk akses rekod</p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Email</label>
+          <input id="email" type="email" placeholder="nama@email.com" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Kata Laluan</label>
+          <input id="password" type="password" placeholder="••••••••" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+        <button id="btn-login" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+          Log Masuk
+        </button>
+        <p id="auth-msg" class="text-xs text-center text-red-400"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAHAGIAN 2: APP UTAMA -->
+  <div id="app-section" class="hidden max-w-md mx-auto pb-12">
+    <header class="bg-slate-800 border-b border-slate-700 px-4 py-3 flex justify-between items-center sticky top-0 z-10">
+      <div>
+        <h1 class="font-bold text-white text-base">SV Record</h1>
+        <p id="user-email" class="text-[11px] text-slate-400"></p>
+      </div>
+      <button id="btn-logout" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg">Log Keluar</button>
+    </header>
+
+    <main class="p-4 space-y-6">
+      <!-- Borang Tambah Rekod -->
+      <form id="log-form" class="bg-slate-800 border border-slate-700 rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-semibold text-white">Tambah Rekod Baru</h2>
+        
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Tarikh</label>
+            <input id="log-date" type="date" required class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Kategori</label>
+            <select id="log-category" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white">
+              <option value="Late/Mengular">Late / Mengular</option>
+              <option value="Timestamp">Salah Timestamp</option>
+              <option value="EL/MC">EL / MC</option>
+              <option value="Teguran">Teguran Lisan</option>
+              <option value="Lain-lain">Lain-lain</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Nama Staf</label>
+            <input id="staff-name" type="text" required placeholder="Contoh: Ali" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Bahagian</label>
+            <select id="department" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white">
+              <option value="SPS">SPS</option>
+              <option value="Line Petrol">Line Petrol</option>
+              <option value="TF2">TF2</option>
+              <option value="Direct Supply">Direct Supply</option>
+              <option value="Receiving">Receiving</option>
+              <option value="Forklift">Forklift</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Catatan</label>
+          <textarea id="notes" rows="2" placeholder="Contoh: Masuk line lewat 30 minit, dah beri teguran 1-on-1." class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white"></textarea>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2 rounded-lg text-sm">
+          Simpan Rekod
+        </button>
+      </form>
+
+      <!-- Senarai Rekod -->
+      <div>
+        <h2 class="text-sm font-semibold text-white mb-3">Rekod Terkini</h2>
+        <div id="logs-container" class="space-y-2.5"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Daftar Service Worker untuk fungsi PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
