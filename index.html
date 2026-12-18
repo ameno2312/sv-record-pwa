@@ -201,10 +201,13 @@
         </div>
       </section>
 
-      <!-- ============ TAB 3: STAFF INFORMATION ============ -->
+            <!-- ============ TAB 3: STAFF INFORMATION ============ -->
       <section id="tab-staff" class="hidden space-y-3">
         <div class="flex gap-2">
           <input id="staff-search" type="search" placeholder="Cari nama atau dept..." class="flex-1 rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-white focus:outline-none focus:border-blue-500" />
+          <button onclick="openAddStaffModal()" class="bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl whitespace-nowrap transition">
+            + Tambah
+          </button>
         </div>
         <p class="text-[11px] text-slate-400">Menunjukkan <span id="staff-count-label">0</span> staf daripada Masterlist.</p>
         <div id="staff-list-container" class="space-y-2"></div>
@@ -262,6 +265,79 @@
         <button onclick="closeSummaryModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">✕</button>
       </div>
       <div id="modal-body" class="overflow-y-auto pt-3 space-y-2 pb-6"></div>
+    </div>
+  </div>
+  
+    <!-- ============ MODAL TAMBAH STAF BARU ============ -->
+  <div id="add-staff-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+        <h3 class="text-base font-bold text-white">Tambah Staf Baru</h3>
+        <button onclick="closeAddStaffModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <form id="add-staff-form" class="space-y-3 pb-4">
+        <div>
+          <label class="block text-[11px] font-medium text-slate-300 mb-1">Nama Penuh Staf</label>
+          <input id="new-staff-name" type="text" required placeholder="Contoh: AHMAD FARID" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white uppercase focus:outline-none focus:border-blue-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-300 mb-1">Jantina</label>
+            <select id="new-staff-gender" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white">
+              <option value="M">Lelaki (M)</option>
+              <option value="F">Perempuan (F)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-300 mb-1">Shift</label>
+            <select id="new-staff-shift" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white">
+              <option value="A">Shift A</option>
+              <option value="B">Shift B</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-300 mb-1">Department</label>
+            <select id="new-staff-dept" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white">
+              <option value="SPS - FRONT LINE">SPS - FRONT LINE</option>
+              <option value="SPS - Receiving">SPS - Receiving</option>
+              <option value="SPS E22H">SPS E22H</option>
+              <option value="SPS TRIM / SPS DOOR">SPS TRIM / SPS DOOR</option>
+              <option value="SPS - N2">SPS - N2</option>
+              <option value="SPS - N5">SPS - N5</option>
+              <option value="SPS">SPS</option>
+              <option value="DIRECT SUPPLY">DIRECT SUPPLY</option>
+              <option value="LINE PETROL">LINE PETROL</option>
+              <option value="TENT TF2">TENT TF2</option>
+              <option value="TENT TF1">TENT TF1</option>
+              <option value="RECEIVING">RECEIVING</option>
+              <option value="RACK REPAIR">RACK REPAIR</option>
+              <option value="TRAFFIC CONTROL">TRAFFIC CONTROL</option>
+              <option value="PROCESS CONTROL">PROCESS CONTROL</option>
+              <option value="ADMIN">ADMIN</option>
+              <option value="ORDERING ADMIN">ORDERING ADMIN</option>
+              <option value="LEADER">LEADER</option>
+              <option value="SUPERVISOR">SUPERVISOR</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-300 mb-1">Position</label>
+            <select id="new-staff-pos" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white">
+              <option value="OPERATOR">OPERATOR</option>
+              <option value="PRODUCTION LEADER">PRODUCTION LEADER</option>
+              <option value="SUPERVISOR">SUPERVISOR</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold py-3 rounded-xl text-sm transition">
+          Simpan ke Masterlist
+        </button>
+      </form>
     </div>
   </div>
 
