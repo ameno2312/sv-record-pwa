@@ -1,6 +1,6 @@
 // === KUNCI SUPABASE KAMU ===
 const SUPABASE_URL = 'https://vxyzqbafhvvvkifrowgq.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_8TLdde97BQd_j--zVRJ1Lw_0LXAgFVx';
+const SUPABASE_ANON_KEY = 'sb_publishable_4mv9LhfeVQCvUYnUtFNh7Q_WnfAg-Ps';
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
