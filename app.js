@@ -1,6 +1,6 @@
 // === MASUKKAN KUNCI SUPABASE KAMU DI SINI ===
-const SUPABASE_URL = 'TUKAR_DENGAN_PROJECT_URL_KAMU';
-const SUPABASE_ANON_KEY = 'TUKAR_DENGAN_ANON_PUBLIC_KEY_KAMU';
+const SUPABASE_URL = 'https://vxyzqbafhvvvkifrowgq.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_8TLdde97BQd_j--zVRJ1Lw_0LXAgFVx';
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
