@@ -1,7 +1,6 @@
-const CACHE_NAME = 'sv-record-v2';
+const CACHE_NAME = 'sv-record-v3';
 const ASSETS = ['./', './index.html', './app.js', './manifest.json'];
 
-// 1. Paksa service worker baru terus aktif tanpa menunggu
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
@@ -9,7 +8,6 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// 2. Auto-padam semua cache versi lama
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -20,9 +18,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// 3. Strategi Network-First: sentiasa tarik fail terbaru jika ada internet
 self.addEventListener('fetch', (event) => {
-  // Jangan cache permintaan API ke Supabase
   if (event.request.url.includes('supabase.co')) {
     return;
   }
