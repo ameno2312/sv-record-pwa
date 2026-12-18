@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="ms" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -11,6 +11,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    :root {
+      color-scheme: dark;
+    }
     body {
       padding-bottom: env(safe-area-inset-bottom);
       -webkit-tap-highlight-color: transparent;
@@ -18,8 +21,124 @@
     .bottom-nav {
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
     }
+
+    /* Elak Safari/Chrome iOS auto-zoom & seragamkan saiz kotak */
     select, input, textarea {
-      font-size: 16px !important; /* Elak Safari iPhone auto-zoom */
+      font-size: 16px !important;
+      box-sizing: border-box;
+    }
+
+    .field-control {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      height: 48px;
+      border-radius: 0.75rem;
+      background-color: #020617;
+      border: 1px solid #1e293b;
+      padding: 0 0.875rem;
+      color: #f8fafc;
+      transition: border-color 0.15s ease;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .field-control:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+
+    /* Dropdown select dengan ikon chevron kemas & ellipsis supaya teks panjang tak tolak kotak */
+    .field-select {
+      padding-right: 2.5rem !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.85rem center;
+      background-size: 1rem 1rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .header-select {
+      -webkit-appearance: none;
+      appearance: none;
+      padding-right: 2rem !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2393c5fd' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.6rem center;
+      background-size: 0.9rem 0.9rem;
+    }
+
+    /* Pembungkus khas input tarikh untuk halang iOS/iPadOS WebKit overflow */
+    .field-date-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      height: 48px;
+      border-radius: 0.75rem;
+      background-color: #020617;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+      box-sizing: border-box;
+      transition: border-color 0.15s ease;
+    }
+    .field-date-wrap:focus-within {
+      border-color: #3b82f6;
+    }
+    .field-date-input {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      height: 100%;
+      background: transparent;
+      border: 0;
+      padding: 0 2.4rem 0 0.875rem;
+      margin: 0;
+      color: #f8fafc;
+      outline: none;
+    }
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+    input[type="date"]::-webkit-datetime-edit {
+      padding: 0;
+      display: flex;
+      align-items: center;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      opacity: 0;
+      position: absolute;
+      right: 0;
+      width: 2.5rem;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Pastikan kad senarai dinamik tak pecah pada skrin sempit iPhone */
+    #staff-list-container > div > div:first-child,
+    #dash-leave-list > div > div:first-child,
+    #recent-leaves-list > div > div:first-child,
+    #recent-logs-list > div > div:first-child {
+      min-width: 0;
+      flex: 1 1 0%;
+    }
+    #staff-list-container > div > div:last-child,
+    #dash-leave-list > div > span:last-child,
+    #recent-leaves-list > div > button:last-child,
+    #recent-logs-list > div > button:last-child {
+      flex-shrink: 0;
+      white-space: nowrap;
     }
   </style>
 
@@ -103,17 +222,17 @@
       <form id="login-form" class="space-y-4">
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">Email Supervisor</label>
-          <input id="email" type="email" required placeholder="nama@email.com" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-3 text-white focus:outline-none focus:border-blue-500 transition" />
+          <input id="email" type="email" required placeholder="nama@email.com" class="field-control" />
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">Kata Laluan</label>
-          <input id="password" type="password" required placeholder="••••••••" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-3 text-white focus:outline-none focus:border-blue-500 transition" />
+          <input id="password" type="password" required placeholder="••••••••" class="field-control" />
         </div>
-        <button id="btn-login" type="submit" class="w-full bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold py-3.5 rounded-xl transition">
+        <button id="btn-login" type="submit" class="w-full h-12 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold rounded-xl transition">
           Log Masuk
         </button>
         <p id="auth-msg" class="text-xs text-center text-red-400 min-h-[1rem]"></p>
-        <button id="btn-clear-cache" type="button" onclick="window.forceClearCacheAndReload(this)" class="w-full bg-slate-800/80 hover:bg-slate-800 active:scale-[0.98] border border-slate-700 text-slate-200 text-xs font-medium py-3 rounded-xl transition">
+        <button id="btn-clear-cache" type="button" onclick="window.forceClearCacheAndReload(this)" class="w-full h-11 bg-slate-800/80 hover:bg-slate-800 active:scale-[0.98] border border-slate-700 text-slate-200 text-xs font-medium rounded-xl transition">
           ↻ Clear Cache &amp; Refresh App
         </button>
       </form>
@@ -124,13 +243,13 @@
   <div id="app-section" class="hidden max-w-lg mx-auto pb-28">
     <!-- Top Header -->
     <header class="sticky top-0 z-20 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80 px-4 pt-3 pb-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 id="page-title" class="text-lg font-bold text-white tracking-tight">Dashboard</h1>
-          <p class="text-[11px] text-slate-400">PONSB TGM (TF2) • <span id="header-shift-label">Shift A</span></p>
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h1 id="page-title" class="text-lg font-bold text-white tracking-tight truncate">Dashboard</h1>
+          <p class="text-[11px] text-slate-400 truncate">PONSB TGM (TF2) • <span id="header-shift-label">Shift A</span></p>
         </div>
-        <div class="flex items-center gap-2">
-          <select id="global-shift" class="bg-slate-900 border border-slate-800 text-xs font-semibold text-blue-300 rounded-xl px-2.5 py-1.5 focus:outline-none">
+        <div class="shrink-0">
+          <select id="global-shift" class="header-select h-9 bg-slate-900 border border-slate-800 font-semibold text-blue-300 rounded-xl pl-3 focus:outline-none focus:border-blue-500">
             <option value="A">Shift A</option>
             <option value="B">Shift B</option>
             <option value="ALL">Semua</option>
@@ -143,21 +262,29 @@
 
       <!-- ============ TAB 1: HOME / DASHBOARD ============ -->
       <section id="tab-home" class="space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-300">Tarikh Laporan</span>
-          <input id="dash-date" type="date" class="bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500" />
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-white">Tarikh Laporan</p>
+            <p class="text-[11px] text-slate-400">Pilih tarikh kehadiran</p>
+          </div>
+          <div class="field-date-wrap !w-44 !h-10 shrink-0">
+            <input id="dash-date" type="date" class="field-date-input" />
+            <svg class="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
         </div>
 
         <button type="button" onclick="openSummaryModal('PRESENT')" class="w-full text-left bg-gradient-to-br from-emerald-600/20 to-slate-900 border border-emerald-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
-          <div class="flex items-center justify-between">
-            <div>
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
               <p class="text-xs font-medium text-emerald-300">Hadir / Masuk Kerja</p>
               <div class="flex items-baseline gap-2 mt-1">
                 <span id="stat-present" class="text-3xl font-bold text-white">0</span>
                 <span id="stat-total" class="text-sm text-slate-400">/ 0 staf</span>
               </div>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-xl font-bold">
+            <div class="w-12 h-12 shrink-0 rounded-2xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-xl font-bold">
               ✓
             </div>
           </div>
@@ -165,51 +292,49 @@
         </button>
 
         <div class="grid grid-cols-2 gap-3">
-          <button type="button" onclick="openSummaryModal('MC')" class="text-left bg-slate-900 border border-rose-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
-            <p class="text-xs font-medium text-rose-300">Sick Leave (MC)</p>
-            <p id="stat-mc" class="text-2xl font-bold text-white mt-1">0</p>
+          <button type="button" onclick="openSummaryModal('MC')" class="min-w-0 text-left bg-slate-900 border border-rose-500/30 rounded-2xl p-4 active:scale-[0.98] transition flex flex-col justify-between">
+            <p class="text-xs font-medium text-rose-300 truncate">Sick Leave (MC)</p>
+            <p id="stat-mc" class="text-2xl font-bold text-white mt-1.5">0</p>
             <p class="text-[10px] text-slate-400 mt-1">Lihat nama →</p>
           </button>
 
-          <button type="button" onclick="openSummaryModal('EL')" class="text-left bg-slate-900 border border-amber-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
-            <p class="text-xs font-medium text-amber-300">Emergency (EL)</p>
-            <p id="stat-el" class="text-2xl font-bold text-white mt-1">0</p>
+          <button type="button" onclick="openSummaryModal('EL')" class="min-w-0 text-left bg-slate-900 border border-amber-500/30 rounded-2xl p-4 active:scale-[0.98] transition flex flex-col justify-between">
+            <p class="text-xs font-medium text-amber-300 truncate">Emergency (EL)</p>
+            <p id="stat-el" class="text-2xl font-bold text-white mt-1.5">0</p>
             <p class="text-[10px] text-slate-400 mt-1">Lihat nama →</p>
           </button>
 
-          <button type="button" onclick="openSummaryModal('AL')" class="text-left bg-slate-900 border border-sky-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
-            <p class="text-xs font-medium text-sky-300">Annual Leave (AL)</p>
-            <p id="stat-al" class="text-2xl font-bold text-white mt-1">0</p>
+          <button type="button" onclick="openSummaryModal('AL')" class="min-w-0 text-left bg-slate-900 border border-sky-500/30 rounded-2xl p-4 active:scale-[0.98] transition flex flex-col justify-between">
+            <p class="text-xs font-medium text-sky-300 truncate">Annual Leave (AL)</p>
+            <p id="stat-al" class="text-2xl font-bold text-white mt-1.5">0</p>
             <p class="text-[10px] text-slate-400 mt-1">Lihat nama →</p>
           </button>
 
-          <button type="button" onclick="openSummaryModal('UL')" class="text-left bg-slate-900 border border-purple-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
-            <p class="text-xs font-medium text-purple-300">Unpaid Leave (UL)</p>
-            <p id="stat-ul" class="text-2xl font-bold text-white mt-1">0</p>
+          <button type="button" onclick="openSummaryModal('UL')" class="min-w-0 text-left bg-slate-900 border border-purple-500/30 rounded-2xl p-4 active:scale-[0.98] transition flex flex-col justify-between">
+            <p class="text-xs font-medium text-purple-300 truncate">Unpaid Leave (UL)</p>
+            <p id="stat-ul" class="text-2xl font-bold text-white mt-1.5">0</p>
             <p class="text-[10px] text-slate-400 mt-1">Lihat nama →</p>
           </button>
         </div>
 
         <!-- WHATSAPP ATTENDANCE REPORT CARD -->
         <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-semibold text-white">Laporan Kehadiran WhatsApp</h3>
-              <p class="text-[11px] text-slate-400">Format rasmi GSM • PONSB TGM (TF2)</p>
-            </div>
+          <div>
+            <h3 class="text-sm font-semibold text-white">Laporan Kehadiran WhatsApp</h3>
+            <p class="text-[11px] text-slate-400">Format rasmi GSM • PONSB TGM (TF2)</p>
           </div>
 
-          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
-            <input id="wa-merge-sps" type="checkbox" checked class="rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-0" />
+          <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="wa-merge-sps" type="checkbox" checked class="w-4 h-4 shrink-0 rounded border-slate-700 bg-slate-950 accent-emerald-500" />
             <span>Gabung semua sub-bahagian SPS menjadi <b>SPS</b></span>
           </label>
 
-          <div class="flex gap-2">
-            <button type="button" onclick="sendAttendanceToWhatsApp()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition">
+          <div class="flex gap-2.5">
+            <button type="button" onclick="sendAttendanceToWhatsApp()" class="flex-1 h-11 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition">
               <span>📲</span>
               <span>Hantar ke WhatsApp</span>
             </button>
-            <button type="button" onclick="openWhatsAppPreview()" class="bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-slate-200 font-medium py-3 px-3.5 rounded-xl text-xs transition">
+            <button type="button" onclick="openWhatsAppPreview()" class="h-11 bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-slate-200 font-medium px-4 rounded-xl text-xs transition shrink-0">
               Preview
             </button>
           </div>
@@ -226,21 +351,26 @@
       <!-- ============ TAB 2: ATTENDANCE & MC/CUTI ============ -->
       <section id="tab-attendance" class="hidden space-y-4">
         <form id="leave-form" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-sm font-semibold text-white">Rekod MC / Cuti Staf</h2>
-              <p class="text-[11px] text-slate-400">Supervisor &amp; Leader di atas, staf lain ikut A–Z.</p>
-            </div>
+          <div>
+            <h2 class="text-sm font-semibold text-white">Rekod MC / Cuti Staf</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Supervisor &amp; Leader di atas, staf lain ikut A–Z.</p>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-medium text-slate-300 mb-1">Tarikh</label>
-              <input id="leave-date" type="date" required class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white" />
+          <!-- Grid Tarikh & Jenis Cuti (Seragam 48px, Tiada Overlap) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="min-w-0">
+              <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Tarikh</label>
+              <div class="field-date-wrap">
+                <input id="leave-date" type="date" required class="field-date-input" />
+                <svg class="w-4 h-4 text-slate-400 absolute right-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
             </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-300 mb-1">Jenis Cuti</label>
-              <select id="leave-type" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white">
+
+            <div class="min-w-0">
+              <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Jenis Cuti</label>
+              <select id="leave-type" class="field-control field-select">
                 <option value="MC">Sick Leave (MC)</option>
                 <option value="EL">Emergency Leave (EL)</option>
                 <option value="AL">Annual Leave (AL)</option>
@@ -249,16 +379,16 @@
             </div>
           </div>
 
-          <div>
-            <label class="block text-[11px] font-medium text-slate-300 mb-1">Pilih Nama Staf (Masterlist A–Z)</label>
-            <select id="leave-staff" required class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white">
+          <div class="min-w-0">
+            <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Pilih Nama Staf (Masterlist A–Z)</label>
+            <select id="leave-staff" required class="field-control field-select">
               <option value="">-- Memuatkan senarai staf --</option>
             </select>
           </div>
 
-          <div>
-            <label class="block text-[11px] font-medium text-slate-300 mb-1">Catatan (Pilihan)</label>
-            <input id="leave-notes" type="text" placeholder="Contoh: Demam, ada sijil MC klinik" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white" />
+          <div class="min-w-0">
+            <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Catatan (Pilihan)</label>
+            <input id="leave-notes" type="text" placeholder="Contoh: Demam, ada sijil MC klinik" class="field-control" />
           </div>
 
           <!-- UPLOAD DOKUMEN / GAMBAR MC -->
@@ -268,64 +398,82 @@
             <input id="leave-gal-input" type="file" accept="image/*" class="hidden" />
             <input id="leave-doc-input" type="file" accept=".pdf,.doc,.docx,image/*" class="hidden" />
 
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" onclick="document.getElementById('leave-cam-input').click()" class="bg-slate-950 hover:bg-slate-800 active:scale-[0.98] border border-slate-800 rounded-xl py-2.5 px-2 text-[11px] font-medium text-slate-200 flex flex-col items-center gap-1 transition">
-                <span class="text-base">📷</span>
-                <span>Snap Gambar</span>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button type="button" onclick="document.getElementById('leave-cam-input').click()" class="min-w-0 bg-slate-950 hover:bg-slate-800 active:scale-[0.98] border border-slate-800 rounded-xl py-2.5 px-2 text-[11px] font-medium text-slate-200 flex flex-col items-center justify-center gap-1 transition">
+                <span class="text-base leading-none">📷</span>
+                <span class="truncate">Snap Gambar</span>
               </button>
-              <button type="button" onclick="document.getElementById('leave-gal-input').click()" class="bg-slate-950 hover:bg-slate-800 active:scale-[0.98] border border-slate-800 rounded-xl py-2.5 px-2 text-[11px] font-medium text-slate-200 flex flex-col items-center gap-1 transition">
-                <span class="text-base">🖼️</span>
-                <span>Galeri Foto</span>
+              <button type="button" onclick="document.getElementById('leave-gal-input').click()" class="min-w-0 bg-slate-950 hover:bg-slate-800 active:scale-[0.98] border border-slate-800 rounded-xl py-2.5 px-2 text-[11px] font-medium text-slate-200 flex flex-col items-center justify-center gap-1 transition">
+                <span class="text-base leading-none">🖼️</span>
+                <span class="truncate">Galeri Foto</span>
               </button>
-              <button type="button" onclick="document.getElementById('leave-doc-input').click()" class="bg-slate-950 hover:bg-slate-800 active:scale-[0.98] border border-slate-800 rounded-xl py-2.5 px-2 text-[11px] font-medium text-slate-200 flex flex-col items-center gap-1 transition">
-                <span class="text-base">📄</span>
-                <span>Fail / PDF</span>
+              <button type="button" onclick="document.getElementById('leave-doc-input').click()" class="min-w-0 bg-slate-950 hover:bg-slate-800 active:scale-[0.98] border border-slate-800 rounded-xl py-2.5 px-2 text-[11px] font-medium text-slate-200 flex flex-col items-center justify-center gap-1 transition">
+                <span class="text-base leading-none">📄</span>
+                <span class="truncate">Fail / PDF</span>
               </button>
             </div>
 
             <div id="leave-file-preview" class="hidden bg-slate-950 border border-blue-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2"></div>
           </div>
 
-          <button id="leave-submit-btn" type="submit" class="w-full bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold py-3 rounded-xl text-sm transition">
+          <button id="leave-submit-btn" type="submit" class="w-full h-12 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold rounded-xl text-sm transition">
             Simpan Rekod Cuti / MC
           </button>
         </form>
 
-        <!-- BORANG TEGURAN / SALAH TIMESTAMP -->
-        <form id="log-form" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <h2 class="text-sm font-semibold text-white">Rekod Teguran / Salah Timestamp</h2>
-          <div class="grid grid-cols-2 gap-3">
-            <select id="log-staff" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white text-xs"></select>
-            <select id="log-category" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white text-xs">
-              <option value="Late/Mengular">Late / Mengular</option>
-              <option value="Timestamp">Salah Timestamp</option>
-              <option value="Teguran">Teguran Lisan</option>
-              <option value="Lain-lain">Lain-lain</option>
-            </select>
+        <!-- BORANG TEGURAN / SALAH TIMESTAMP (SELARAS DENGAN BORANG ATAS) -->
+        <form id="log-form" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Rekod Teguran / Salah Timestamp</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Rekod disiplin, kelewatan, atau isu punch card.</p>
           </div>
-          <input id="log-notes" type="text" required placeholder="Catatan ringkas isu..." class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="min-w-0">
+              <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Nama Staf (Pilihan)</label>
+              <select id="log-staff" class="field-control field-select"></select>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Kategori Isu</label>
+              <select id="log-category" class="field-control field-select">
+                <option value="Late/Mengular">Late / Mengular</option>
+                <option value="Timestamp">Salah Timestamp</option>
+                <option value="Teguran">Teguran Lisan</option>
+                <option value="Lain-lain">Lain-lain</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="min-w-0">
+            <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Catatan Ringkas</label>
+            <input id="log-notes" type="text" required placeholder="Catatan ringkas isu..." class="field-control" />
+          </div>
 
           <!-- UPLOAD BUKTI GAMBAR / DOKUMEN UNTUK LOG SV -->
           <div class="space-y-2">
+            <label class="block text-[11px] font-medium text-slate-300">Lampiran Bukti (Pilihan)</label>
             <input id="log-cam-input" type="file" accept="image/*" capture="environment" class="hidden" />
             <input id="log-gal-input" type="file" accept="image/*" class="hidden" />
             <input id="log-doc-input" type="file" accept=".pdf,.doc,.docx,image/*" class="hidden" />
 
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" onclick="document.getElementById('log-cam-input').click()" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl py-2 px-2 text-[11px] text-slate-300 flex items-center justify-center gap-1">
-                <span>📷</span><span>Snap</span>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button type="button" onclick="document.getElementById('log-cam-input').click()" class="min-w-0 bg-slate-950 hover:bg-slate-800 active:scale-[0.98] border border-slate-800 rounded-xl py-2.5 px-2 text-[11px] font-medium text-slate-200 flex flex-col items-center justify-center gap-1 transition">
+                <span class="text-base leading-none">📷</span>
+                <span class="truncate">Snap Gambar</span>
               </button>
-              <button type="button" onclick="document.getElementById('log-gal-input').click()" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl py-2 px-2 text-[11px] text-slate-300 flex items-center justify-center gap-1">
-                <span>🖼️</span><span>Galeri</span>
+              <button type="button" onclick="document.getElementById('log-gal-input').click()" class="min-w-0 bg-slate-950 hover:bg-slate-800 active:scale-[0.98] border border-slate-800 rounded-xl py-2.5 px-2 text-[11px] font-medium text-slate-200 flex flex-col items-center justify-center gap-1 transition">
+                <span class="text-base leading-none">🖼️</span>
+                <span class="truncate">Galeri Foto</span>
               </button>
-              <button type="button" onclick="document.getElementById('log-doc-input').click()" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl py-2 px-2 text-[11px] text-slate-300 flex items-center justify-center gap-1">
-                <span>📄</span><span>Fail</span>
+              <button type="button" onclick="document.getElementById('log-doc-input').click()" class="min-w-0 bg-slate-950 hover:bg-slate-800 active:scale-[0.98] border border-slate-800 rounded-xl py-2.5 px-2 text-[11px] font-medium text-slate-200 flex flex-col items-center justify-center gap-1 transition">
+                <span class="text-base leading-none">📄</span>
+                <span class="truncate">Fail / PDF</span>
               </button>
             </div>
             <div id="log-file-preview" class="hidden bg-slate-950 border border-blue-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2"></div>
           </div>
 
-          <button id="log-submit-btn" type="submit" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2.5 rounded-xl text-xs transition">
+          <button id="log-submit-btn" type="submit" class="w-full h-11 bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-white font-semibold rounded-xl text-xs transition">
             Simpan Catatan SV
           </button>
         </form>
@@ -343,9 +491,9 @@
 
       <!-- ============ TAB 3: STAFF INFORMATION ============ -->
       <section id="tab-staff" class="hidden space-y-3">
-        <div class="flex gap-2">
-          <input id="staff-search" type="search" placeholder="Cari nama atau dept..." class="flex-1 rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-white focus:outline-none focus:border-blue-500" />
-          <button type="button" onclick="openAddStaffModal()" class="bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl whitespace-nowrap transition">
+        <div class="flex items-center gap-2.5">
+          <input id="staff-search" type="search" placeholder="Cari nama atau dept..." class="field-control !bg-slate-900 flex-1" />
+          <button type="button" onclick="openAddStaffModal()" class="h-12 shrink-0 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-semibold px-4 rounded-xl whitespace-nowrap transition">
             + Tambah
           </button>
         </div>
@@ -357,19 +505,19 @@
       <section id="tab-settings" class="hidden space-y-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
           <p class="text-xs text-slate-400">Akaun Log Masuk</p>
-          <p id="settings-email" class="text-sm font-semibold text-white">-</p>
+          <p id="settings-email" class="text-sm font-semibold text-white break-all">-</p>
           <p class="text-[11px] text-emerald-400">● Disambung ke Supabase Masterlist &amp; Storage</p>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
           <h3 class="text-sm font-semibold text-white">Tindakan</h3>
-          <button type="button" onclick="refreshAllData()" class="w-full bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium py-3 rounded-xl transition">
+          <button type="button" onclick="refreshAllData()" class="w-full h-12 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium rounded-xl transition">
             ↻ Muat Semula Data Terkini
           </button>
-          <button type="button" onclick="window.forceClearCacheAndReload(this)" class="w-full bg-slate-800/70 border border-slate-700 text-slate-300 text-sm font-medium py-3 rounded-xl transition">
+          <button type="button" onclick="window.forceClearCacheAndReload(this)" class="w-full h-12 bg-slate-800/70 border border-slate-700 text-slate-300 text-sm font-medium rounded-xl transition">
             🧹 Clear Cache &amp; Refresh App
           </button>
-          <button id="btn-logout" type="button" class="w-full bg-rose-600/20 border border-rose-500/40 text-rose-300 text-sm font-semibold py-3 rounded-xl transition">
+          <button id="btn-logout" type="button" class="w-full h-12 bg-rose-600/20 border border-rose-500/40 text-rose-300 text-sm font-semibold rounded-xl transition">
             Log Keluar
           </button>
         </div>
@@ -411,7 +559,7 @@
     </div>
   </div>
 
-  <!-- ============ MODAL TAMBAH / EDIT STAF (DENGAN NEW DEPT & NEW POSITION) ============ -->
+  <!-- ============ MODAL TAMBAH / EDIT STAF ============ -->
   <div id="add-staff-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full max-w-lg bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-2 border-b border-slate-800">
@@ -419,25 +567,25 @@
         <button type="button" onclick="closeAddStaffModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">✕</button>
       </div>
 
-      <form id="add-staff-form" class="space-y-3 pb-4">
+      <form id="add-staff-form" class="space-y-3.5 pb-4">
         <input id="edit-staff-no" type="hidden" value="" />
 
-        <div>
-          <label class="block text-[11px] font-medium text-slate-300 mb-1">Nama Penuh Staf</label>
-          <input id="new-staff-name" type="text" required placeholder="Contoh: AHMAD FARID" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white uppercase focus:outline-none focus:border-blue-500" />
+        <div class="min-w-0">
+          <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Nama Penuh Staf</label>
+          <input id="new-staff-name" type="text" required placeholder="Contoh: AHMAD FARID" class="field-control uppercase" />
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-medium text-slate-300 mb-1">Jantina</label>
-            <select id="new-staff-gender" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white">
+        <div class="grid grid-cols-2 gap-3.5">
+          <div class="min-w-0">
+            <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Jantina</label>
+            <select id="new-staff-gender" class="field-control field-select">
               <option value="M">Lelaki (M)</option>
               <option value="F">Perempuan (F)</option>
             </select>
           </div>
-          <div>
-            <label class="block text-[11px] font-medium text-slate-300 mb-1">Shift</label>
-            <select id="new-staff-shift" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white">
+          <div class="min-w-0">
+            <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Shift</label>
+            <select id="new-staff-shift" class="field-control field-select">
               <option value="A">Shift A</option>
               <option value="B">Shift B</option>
             </select>
@@ -445,34 +593,34 @@
         </div>
 
         <!-- DEPARTMENT + ADD NEW DEPARTMENT -->
-        <div>
-          <div class="flex items-center justify-between mb-1">
+        <div class="min-w-0">
+          <div class="flex items-center justify-between mb-1.5">
             <label class="text-[11px] font-medium text-slate-300">Department</label>
             <button type="button" onclick="triggerNewDeptOption()" class="text-[11px] text-blue-400 font-semibold">+ Tambah Dept Baru</button>
           </div>
-          <select id="new-staff-dept" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white"></select>
+          <select id="new-staff-dept" class="field-control field-select"></select>
           <div id="custom-dept-wrap" class="hidden mt-2">
-            <input id="custom-dept-input" type="text" placeholder="Taip nama Department baru (cth: FORKLIFT)" class="w-full rounded-xl bg-slate-950 border border-blue-500 px-3 py-2.5 text-white uppercase focus:outline-none" />
+            <input id="custom-dept-input" type="text" placeholder="Taip nama Department baru (cth: FORKLIFT)" class="field-control !border-blue-500 uppercase" />
           </div>
         </div>
 
         <!-- POSITION + ADD NEW POSITION -->
-        <div>
-          <div class="flex items-center justify-between mb-1">
+        <div class="min-w-0">
+          <div class="flex items-center justify-between mb-1.5">
             <label class="text-[11px] font-medium text-slate-300">Position</label>
             <button type="button" onclick="triggerNewPosOption()" class="text-[11px] text-blue-400 font-semibold">+ Tambah Position Baru</button>
           </div>
-          <select id="new-staff-pos" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-white"></select>
+          <select id="new-staff-pos" class="field-control field-select"></select>
           <div id="custom-pos-wrap" class="hidden mt-2">
-            <input id="custom-pos-input" type="text" placeholder="Taip nama Position baru (cth: FORKLIFT DRIVER)" class="w-full rounded-xl bg-slate-950 border border-blue-500 px-3 py-2.5 text-white uppercase focus:outline-none" />
+            <input id="custom-pos-input" type="text" placeholder="Taip nama Position baru (cth: FORKLIFT DRIVER)" class="field-control !border-blue-500 uppercase" />
           </div>
         </div>
 
-        <div class="pt-1 space-y-2">
-          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold py-3 rounded-xl text-sm transition">
+        <div class="pt-1 space-y-2.5">
+          <button type="submit" class="w-full h-12 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold rounded-xl text-sm transition">
             Simpan ke Masterlist
           </button>
-          <button id="btn-delete-staff" type="button" onclick="deleteStaffFromModal()" class="hidden w-full bg-rose-600/20 border border-rose-500/40 text-rose-300 font-semibold py-2.5 rounded-xl text-xs transition">
+          <button id="btn-delete-staff" type="button" onclick="deleteStaffFromModal()" class="hidden w-full h-11 bg-rose-600/20 border border-rose-500/40 text-rose-300 font-semibold rounded-xl text-xs transition">
             Padam Staf Ini Dari Masterlist
           </button>
         </div>
@@ -488,11 +636,11 @@
         <button type="button" onclick="closeWhatsAppPreview()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">✕</button>
       </div>
       <pre id="wa-preview-text" class="flex-1 overflow-y-auto bg-slate-950 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-200 whitespace-pre-wrap font-mono"></pre>
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button type="button" onclick="copyWhatsAppText()" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold py-3 rounded-xl text-xs">
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="copyWhatsAppText()" class="h-11 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl text-xs">
           📋 Copy Teks
         </button>
-        <button type="button" onclick="sendAttendanceToWhatsApp()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-xl text-xs">
+        <button type="button" onclick="sendAttendanceToWhatsApp()" class="h-11 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-xs">
           📲 Buka WhatsApp
         </button>
       </div>
@@ -507,7 +655,7 @@
         <button type="button" onclick="closeAttachmentModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">✕</button>
       </div>
       <div id="attachment-modal-body" class="flex-1 overflow-y-auto flex items-center justify-center bg-slate-950 border border-slate-800 rounded-2xl p-3 min-h-[200px]"></div>
-      <a id="attachment-modal-open" href="#" target="_blank" rel="noopener" class="w-full text-center bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 rounded-xl text-xs block">
+      <a id="attachment-modal-open" href="#" target="_blank" rel="noopener" class="w-full h-11 flex items-center justify-center bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl text-xs">
         Buka Fail Penuh / Muat Turun
       </a>
     </div>
@@ -522,7 +670,7 @@
     })();
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=5').then(function(reg) {
+      navigator.serviceWorker.register('sw.js?v=6').then(function(reg) {
         reg.update();
       }).catch(function() {});
     }
