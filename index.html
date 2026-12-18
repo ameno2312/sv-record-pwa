@@ -49,6 +49,9 @@
           Log Masuk
         </button>
         <p id="auth-msg" class="text-xs text-center text-red-400 min-h-[1rem]"></p>
+        <button id="btn-clear-cache" type="button" class="w-full bg-slate-800/70 hover:bg-slate-800 active:scale-[0.98] border border-slate-700/80 text-slate-300 text-xs font-medium py-2.5 rounded-xl transition">
+          ↻ Clear Cache &amp; Refresh App
+        </button>
       </div>
     </div>
   </div>
@@ -76,13 +79,11 @@
 
       <!-- ============ TAB 1: HOME / DASHBOARD ============ -->
       <section id="tab-home" class="space-y-4">
-        <!-- Tarikh Selector -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
           <span class="text-xs font-medium text-slate-300">Tarikh Laporan</span>
           <input id="dash-date" type="date" class="bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500" />
         </div>
 
-        <!-- Card Besar: Masuk Kerja -->
         <button onclick="openSummaryModal('PRESENT')" class="w-full text-left bg-gradient-to-br from-emerald-600/20 to-slate-900 border border-emerald-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
           <div class="flex items-center justify-between">
             <div>
@@ -99,7 +100,6 @@
           <p class="text-[11px] text-emerald-200/70 mt-2">Tekan untuk lihat senarai penuh →</p>
         </button>
 
-        <!-- Grid 4 Card Cuti (Boleh Tekan) -->
         <div class="grid grid-cols-2 gap-3">
           <button onclick="openSummaryModal('MC')" class="text-left bg-slate-900 border border-rose-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
             <p class="text-xs font-medium text-rose-300">Sick Leave (MC)</p>
@@ -126,7 +126,6 @@
           </button>
         </div>
 
-        <!-- Ringkasan Senarai Cuti Hari Ini -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
           <h3 class="text-sm font-semibold text-white mb-3">Tidak Hadir Hari Ini</h3>
           <div id="dash-leave-list" class="space-y-2">
@@ -140,7 +139,7 @@
         <form id="leave-form" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5">
           <div>
             <h2 class="text-sm font-semibold text-white">Rekod MC / Cuti Staf</h2>
-            <p class="text-[11px] text-slate-400">Pilih nama terus dari Masterlist untuk elak *duplicate*.</p>
+            <p class="text-[11px] text-slate-400">Pilih nama terus dari Masterlist untuk elak duplicate.</p>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -176,7 +175,6 @@
           </button>
         </form>
 
-        <!-- Borang Log Disiplin / Catatan SV -->
         <form id="log-form" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
           <h2 class="text-sm font-semibold text-white">Rekod Teguran / Salah Timestamp</h2>
           <div class="grid grid-cols-2 gap-3">
@@ -194,14 +192,13 @@
           </button>
         </form>
 
-        <!-- Senarai Log Terkini -->
         <div class="space-y-2">
-          <h3 class="text-sm font-semibold text-white">Rekod Cuti & Teguran Terkini</h3>
+          <h3 class="text-sm font-semibold text-white">Rekod Cuti Terkini</h3>
           <div id="recent-leaves-list" class="space-y-2"></div>
         </div>
       </section>
 
-            <!-- ============ TAB 3: STAFF INFORMATION ============ -->
+      <!-- ============ TAB 3: STAFF INFORMATION ============ -->
       <section id="tab-staff" class="hidden space-y-3">
         <div class="flex gap-2">
           <input id="staff-search" type="search" placeholder="Cari nama atau dept..." class="flex-1 rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-white focus:outline-none focus:border-blue-500" />
@@ -225,6 +222,9 @@
           <h3 class="text-sm font-semibold text-white">Tindakan</h3>
           <button onclick="refreshAllData()" class="w-full bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium py-3 rounded-xl transition">
             ↻ Muat Semula Data Terkini
+          </button>
+          <button onclick="forceClearCacheAndReload()" class="w-full bg-slate-800/70 border border-slate-700 text-slate-300 text-sm font-medium py-3 rounded-xl transition">
+            🧹 Clear Cache &amp; Refresh App
           </button>
           <button id="btn-logout" class="w-full bg-rose-600/20 border border-rose-500/40 text-rose-300 text-sm font-semibold py-3 rounded-xl transition">
             Log Keluar
@@ -267,8 +267,8 @@
       <div id="modal-body" class="overflow-y-auto pt-3 space-y-2 pb-6"></div>
     </div>
   </div>
-  
-    <!-- ============ MODAL TAMBAH STAF BARU ============ -->
+
+  <!-- ============ MODAL TAMBAH STAF BARU ============ -->
   <div id="add-staff-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full max-w-lg bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between pb-2 border-b border-slate-800">
