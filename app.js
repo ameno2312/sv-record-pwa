@@ -2,11 +2,21 @@
 const SUPABASE_URL = 'https://vxyzqbafhvvvkifrowgq.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_4mv9LhfeVQCvUYnUtFNh7Q_WnfAg-Ps';
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let supabaseClient = null;
+try {
+  supabaseClient = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim());
+} catch (err) {
+  const msgEl = document.getElementById('auth-msg');
+  if (msgEl) {
+    msgEl.className = 'text-xs text-center text-red-400 min-h-[1rem]';
+    msgEl.textContent = 'Ralat konfigurasi Supabase: ' + err.message;
+  }
+}
 
 // State
 let allStaff = [];
 let dayLeaves = [];
+let dayLogs = [];
 let currentShift = 'A';
 
 const LEAVE_LABELS = {
@@ -16,41 +26,9 @@ const LEAVE_LABELS = {
   UL: { label: 'Unpaid Leave (UL)', cls: 'bg-purple-500/20 text-purple-300 border-purple-500/30' }
 };
 
-// ===== CLEAR CACHE & FORCE REFRESH =====
-window.forceClearCacheAndReload = async function() {
-  const btn = document.getElementById('btn-clear-cache');
-  if (btn) {
-    btn.textContent = 'Sedang membuang cache...';
-    btn.disabled = true;
-  }
-
-  try {
-    if ('caches' in window) {
-      const cacheNames = await caches.keys();
-      await Promise.all(cacheNames.map(name => caches.delete(name)));
-    }
-    if ('serviceWorker' in navigator) {
-      const registrations = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(registrations.map(reg => reg.unregister()));
-    }
-    sessionStorage.clear();
-    window.location.href = window.location.pathname + '?v=' + Date.now();
-  } catch (err) {
-    alert('Gagal clear cache: ' + err.message);
-    if (btn) {
-      btn.textContent = '↻ Clear Cache & Refresh App';
-      btn.disabled = false;
-    }
-  }
-};
-
-const btnClearCache = document.getElementById('btn-clear-cache');
-if (btnClearCache) {
-  btnClearCache.addEventListener('click', window.forceClearCacheAndReload);
-}
-
 // ===== AUTH =====
 async function checkSession() {
+  if (!supabaseClient) return;
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (session) {
     document.getElementById('auth-section').classList.add('hidden');
@@ -63,13 +41,23 @@ async function checkSession() {
   }
 }
 
-document.getElementById('btn-login').addEventListener('click', async () => {
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const authMsg = document.getElementById('auth-msg');
+  if (!supabaseClient) {
+    authMsg.className = 'text-xs text-center text-red-400 min-h-[1rem]';
+    authMsg.textContent = 'Ralat: Sambungan Supabase gagal dimulakan.';
+    return;
+  }
+
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
-  const authMsg = document.getElementById('auth-msg');
+  authMsg.className = 'text-xs text-center text-slate-300 min-h-[1rem]';
   authMsg.textContent = 'Sedang log masuk...';
+
   const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
   if (error) {
+    authMsg.className = 'text-xs text-center text-red-400 min-h-[1rem]';
     authMsg.textContent = 'Ralat: ' + error.message;
   } else {
     authMsg.textContent = '';
@@ -78,6 +66,7 @@ document.getElementById('btn-login').addEventListener('click', async () => {
 });
 
 document.getElementById('btn-logout').addEventListener('click', async () => {
+  if (!supabaseClient) return;
   await supabaseClient.auth.signOut();
   checkSession();
 });
@@ -106,7 +95,8 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
 });
 
 // ===== DATA LOADING =====
-async function refreshAllData() {
+window.refreshAllData = async function() {
+  if (!supabaseClient) return;
   const { data: staffData, error: staffErr } = await supabaseClient
     .from('staff_masterlist')
     .select('*')
@@ -119,8 +109,8 @@ async function refreshAllData() {
   allStaff = staffData || [];
   populateStaffDropdowns();
   renderStaffList();
-  await loadDayLeaves();
-}
+  await loadDayRecords();
+};
 
 function getFilteredStaff() {
   if (currentShift === 'ALL') return allStaff;
@@ -136,21 +126,29 @@ function populateStaffDropdowns() {
   document.getElementById('log-staff').innerHTML = `<option value="">-- Staf (Pilihan) --</option>` + options;
 }
 
-async function loadDayLeaves() {
+async function loadDayRecords() {
+  if (!supabaseClient) return;
   const selectedDate = document.getElementById('dash-date').value;
-  const { data, error } = await supabaseClient
-    .from('leave_records')
-    .select('*, staff_masterlist(*)')
-    .eq('leave_date', selectedDate)
-    .order('created_at', { ascending: false });
 
-  if (error) {
-    console.error(error);
-    return;
-  }
-  dayLeaves = data || [];
+  const [leavesRes, logsRes] = await Promise.all([
+    supabaseClient
+      .from('leave_records')
+      .select('*, staff_masterlist(*)')
+      .eq('leave_date', selectedDate)
+      .order('created_at', { ascending: false }),
+    supabaseClient
+      .from('supervisor_logs')
+      .select('*, staff_masterlist(*)')
+      .eq('log_date', selectedDate)
+      .order('created_at', { ascending: false })
+  ]);
+
+  if (!leavesRes.error) dayLeaves = leavesRes.data || [];
+  if (!logsRes.error) dayLogs = logsRes.data || [];
+
   renderDashboard();
   renderRecentLeaves();
+  renderRecentLogs();
 }
 
 function renderDashboard() {
@@ -210,7 +208,31 @@ function renderRecentLeaves() {
         <p class="text-sm font-semibold text-white mt-1">${l.staff_masterlist?.name || '-'}</p>
         <p class="text-[11px] text-slate-400">${l.staff_masterlist?.department || '-'} ${l.notes ? '• ' + l.notes : ''}</p>
       </div>
-      <button onclick="deleteLeave('${l.id}')" class="text-xs text-rose-400 bg-rose-500/10 px-2.5 py-1.5 rounded-lg">Padam</button>
+      <button type="button" onclick="deleteLeave('${l.id}')" class="text-xs text-rose-400 bg-rose-500/10 px-2.5 py-1.5 rounded-lg">Padam</button>
+    </div>
+  `).join('');
+}
+
+function renderRecentLogs() {
+  const el = document.getElementById('recent-logs-list');
+  if (!el) return;
+  const shiftStaffNos = new Set(getFilteredStaff().map(s => s.staff_no));
+  const filtered = dayLogs.filter(l => !l.staff_no || shiftStaffNos.has(l.staff_no));
+  if (filtered.length === 0) {
+    el.innerHTML = `<p class="text-xs text-slate-400">Tiada catatan SV pada tarikh ini.</p>`;
+    return;
+  }
+  el.innerHTML = filtered.map(l => `
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">${l.category}</span>
+          <span class="text-[11px] text-slate-400">${l.log_date}</span>
+        </div>
+        <p class="text-sm font-semibold text-white mt-1">${l.staff_masterlist?.name || 'Catatan Umum'}</p>
+        <p class="text-[11px] text-slate-300 mt-0.5">${l.notes || '-'}</p>
+      </div>
+      <button type="button" onclick="deleteSvLog('${l.id}')" class="text-xs text-rose-400 bg-rose-500/10 px-2.5 py-1.5 rounded-lg">Padam</button>
     </div>
   `).join('');
 }
@@ -318,7 +340,7 @@ document.getElementById('add-staff-form').addEventListener('submit', async (e) =
 document.getElementById('leave-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const { data: { user } } = await supabaseClient.auth.getUser();
-  const staffNo = parseInt(document.getElementById('leave-staff').value);
+  const staffNo = parseInt(document.getElementById('leave-staff').value, 10);
   if (!staffNo) return;
 
   const payload = {
@@ -336,7 +358,7 @@ document.getElementById('leave-form').addEventListener('submit', async (e) => {
     document.getElementById('leave-notes').value = '';
     document.getElementById('leave-staff').value = '';
     document.getElementById('dash-date').value = payload.leave_date;
-    await loadDayLeaves();
+    await loadDayRecords();
     alert('Rekod cuti berjaya disimpan!');
   }
 });
@@ -347,15 +369,17 @@ document.getElementById('log-form').addEventListener('submit', async (e) => {
   const staffNoVal = document.getElementById('log-staff').value;
   const payload = {
     user_id: user.id,
-    staff_no: staffNoVal ? parseInt(staffNoVal) : null,
+    staff_no: staffNoVal ? parseInt(staffNoVal, 10) : null,
     log_date: document.getElementById('dash-date').value,
     category: document.getElementById('log-category').value,
     notes: document.getElementById('log-notes').value.trim()
   };
   const { error } = await supabaseClient.from('supervisor_logs').insert([payload]);
-  if (error) alert('Ralat: ' + error.message);
-  else {
+  if (error) {
+    alert('Ralat: ' + error.message);
+  } else {
     document.getElementById('log-notes').value = '';
+    await loadDayRecords();
     alert('Catatan SV disimpan!');
   }
 });
@@ -363,7 +387,13 @@ document.getElementById('log-form').addEventListener('submit', async (e) => {
 window.deleteLeave = async function(id) {
   if (!confirm('Padam rekod cuti ini?')) return;
   await supabaseClient.from('leave_records').delete().eq('id', id);
-  await loadDayLeaves();
+  await loadDayRecords();
+};
+
+window.deleteSvLog = async function(id) {
+  if (!confirm('Padam catatan SV ini?')) return;
+  await supabaseClient.from('supervisor_logs').delete().eq('id', id);
+  await loadDayRecords();
 };
 
 // ===== EVENTS =====
@@ -374,13 +404,15 @@ document.getElementById('global-shift').addEventListener('change', (e) => {
   renderStaffList();
   renderDashboard();
   renderRecentLeaves();
+  renderRecentLogs();
 });
 
-document.getElementById('dash-date').addEventListener('change', loadDayLeaves);
+document.getElementById('dash-date').addEventListener('change', loadDayRecords);
 document.getElementById('staff-search').addEventListener('input', renderStaffList);
 
-// ===== INIT =====
-const todayStr = new Date().toISOString().split('T')[0];
+// ===== INIT (TARIKH WAKTU TEMPATAN MALAYSIA) =====
+const nowLocal = new Date();
+const todayStr = new Date(nowLocal.getTime() - nowLocal.getTimezoneOffset() * 60000).toISOString().split('T')[0];
 document.getElementById('dash-date').value = todayStr;
 document.getElementById('leave-date').value = todayStr;
 checkSession();
