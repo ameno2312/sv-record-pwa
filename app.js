@@ -18,8 +18,13 @@ let allStaff = [];
 let dayLeaves = [];
 let dayLogs = [];
 let currentShift = 'A';
+
 let selectedLeaveFile = null;
 let selectedLogFile = null;
+let selectedEditLeaveFile = null;
+let selectedEditLogFile = null;
+let shouldRemoveLeaveAttachment = false;
+let shouldRemoveLogAttachment = false;
 
 const DEFAULT_DEPARTMENTS = [
   'LEADER',
@@ -180,24 +185,36 @@ function getFilteredStaff() {
   return sortStaffCustom(base);
 }
 
-function populateStaffDropdowns() {
-  const sorted = getFilteredStaff();
-  const leadersAndSv = sorted.filter(s => getStaffRoleRank(s) < 3);
-  const othersAZ = sorted.filter(s => getStaffRoleRank(s) === 3);
+function buildStaffOptGroups(staffList, showShiftTag) {
+  const leadersAndSv = staffList.filter(s => getStaffRoleRank(s) < 3);
+  const othersAZ = staffList.filter(s => getStaffRoleRank(s) === 3);
 
   const buildOpt = (s) =>
-    `<option value="${s.staff_no}">${escHtml(s.name)} — ${escHtml(s.department)}${currentShift === 'ALL' ? ' (Shift ' + escHtml(s.shift) + ')' : ''}</option>`;
+    `<option value="${s.staff_no}">${escHtml(s.name)} — ${escHtml(s.department)}${showShiftTag ? ' (Shift ' + escHtml(s.shift) + ')' : ''}</option>`;
 
-  let htmlGroups = '';
+  let html = '';
   if (leadersAndSv.length > 0) {
-    htmlGroups += `<optgroup label="Supervisor &amp; Team Leader">${leadersAndSv.map(buildOpt).join('')}</optgroup>`;
+    html += `<optgroup label="Supervisor &amp; Team Leader">${leadersAndSv.map(buildOpt).join('')}</optgroup>`;
   }
   if (othersAZ.length > 0) {
-    htmlGroups += `<optgroup label="Senarai Staf (A - Z)">${othersAZ.map(buildOpt).join('')}</optgroup>`;
+    html += `<optgroup label="Senarai Staf (A - Z)">${othersAZ.map(buildOpt).join('')}</optgroup>`;
   }
+  return html;
+}
 
-  document.getElementById('leave-staff').innerHTML = `<option value="">-- Pilih Nama Staf --</option>` + htmlGroups;
-  document.getElementById('log-staff').innerHTML = `<option value="">-- Staf (Pilihan) --</option>` + htmlGroups;
+function populateStaffDropdowns() {
+  const sortedFiltered = getFilteredStaff();
+  const filteredGroups = buildStaffOptGroups(sortedFiltered, currentShift === 'ALL');
+  const allSortedGroups = buildStaffOptGroups(sortStaffCustom(allStaff), true);
+
+  document.getElementById('leave-staff').innerHTML = `<option value="">-- Pilih Nama Staf --</option>` + filteredGroups;
+  document.getElementById('log-staff').innerHTML = `<option value="">-- Staf (Pilihan) --</option>` + filteredGroups;
+
+  const editLeaveStaffEl = document.getElementById('edit-leave-staff');
+  if (editLeaveStaffEl) editLeaveStaffEl.innerHTML = allSortedGroups;
+
+  const editLogStaffEl = document.getElementById('edit-log-staff');
+  if (editLogStaffEl) editLogStaffEl.innerHTML = `<option value="">-- Catatan Umum (Tiada Staf) --</option>` + allSortedGroups;
 }
 
 function populateDeptAndPosDropdowns(selectedDept = '', selectedPos = '') {
@@ -254,11 +271,16 @@ async function loadDayRecords() {
   renderRecentLogs();
 }
 
-function renderAttachmentBadge(url, name) {
-  if (!url) return '';
-  const safeUrl = escHtml(url);
-  const safeName = escHtml(name || 'Lampiran');
-  return `<button type="button" onclick="openAttachmentModal('${safeUrl}', '${safeName}')" class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-blue-300 bg-blue-500/15 border border-blue-500/30 px-2.5 py-1 rounded-lg">📎 Lihat Lampiran</button>`;
+function renderAttachmentStatus(url, name, recordId, isLeave = true) {
+  if (url) {
+    const safeUrl = escHtml(url);
+    const safeName = escHtml(name || 'Lampiran');
+    return `<button type="button" onclick="openAttachmentModal('${safeUrl}', '${safeName}')" class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-blue-300 bg-blue-500/15 border border-blue-500/30 px-2.5 py-1 rounded-lg">📎 Lihat Lampiran</button>`;
+  }
+  if (isLeave) {
+    return `<button type="button" onclick="openEditLeaveModal('${escHtml(recordId)}')" class="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium text-amber-300/90 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-lg">+ Tambah Dokumen</button>`;
+  }
+  return '';
 }
 
 function renderDashboard() {
@@ -288,15 +310,22 @@ function renderDashboard() {
   }
 
   listEl.innerHTML = filteredLeaves.map(l => {
-    const meta = LEAVE_LABELS[l.leave_type] || { label: l.leave_type, cls: 'bg-slate-800 text-slate-300' };
+    const meta = LEAVE_LABELS[l.leave_type] || { label: l.leave_type, cls: 'bg-slate-800 text-slate-300 border-slate-700' };
     return `
-      <div class="flex items-start justify-between bg-slate-950 border border-slate-800 rounded-xl p-3 gap-2">
-        <div>
-          <p class="text-sm font-semibold text-white">${escHtml(l.staff_masterlist?.name || '-')}</p>
-          <p class="text-[11px] text-slate-400">${escHtml(l.staff_masterlist?.department || '-')}${l.notes ? ' • ' + escHtml(l.notes) : ''}</p>
-          ${renderAttachmentBadge(l.attachment_url, l.attachment_name)}
+      <div class="flex items-start justify-between bg-slate-950 border border-slate-800 rounded-xl p-3 gap-2.5">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${meta.cls}">${escHtml(l.leave_type)}</span>
+            <p class="text-sm font-semibold text-white truncate">${escHtml(l.staff_masterlist?.name || '-')}</p>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">${escHtml(l.staff_masterlist?.department || '-')}${l.notes ? ' • ' + escHtml(l.notes) : ''}</p>
+          ${renderAttachmentStatus(l.attachment_url, l.attachment_name, l.id, true)}
         </div>
-        <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg border ${meta.cls}">${escHtml(l.leave_type)}</span>
+        <div class="shrink-0 flex items-center gap-1.5">
+          <button type="button" onclick="openEditLeaveModal('${l.id}')" class="text-xs font-medium text-blue-300 bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 px-2.5 py-1.5 rounded-lg transition">
+            Edit
+          </button>
+        </div>
       </div>
     `;
   }).join('');
@@ -310,20 +339,30 @@ function renderRecentLeaves() {
     el.innerHTML = `<p class="text-xs text-slate-400">Tiada rekod cuti pada tarikh ini.</p>`;
     return;
   }
-  el.innerHTML = filtered.map(l => `
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-start justify-between gap-2">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-600/20 text-blue-300">${escHtml(l.leave_type)}</span>
-          <span class="text-[11px] text-slate-400">${escHtml(l.leave_date)}</span>
+  el.innerHTML = filtered.map(l => {
+    const meta = LEAVE_LABELS[l.leave_type] || { label: l.leave_type, cls: 'bg-blue-600/20 text-blue-300 border-blue-500/30' };
+    return `
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-start justify-between gap-2.5">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${meta.cls}">${escHtml(l.leave_type)}</span>
+            <span class="text-[11px] text-slate-400">${escHtml(l.leave_date)}</span>
+          </div>
+          <p class="text-sm font-semibold text-white mt-1 truncate">${escHtml(l.staff_masterlist?.name || '-')}</p>
+          <p class="text-[11px] text-slate-400">${escHtml(l.staff_masterlist?.department || '-')}${l.notes ? ' • ' + escHtml(l.notes) : ''}</p>
+          ${renderAttachmentStatus(l.attachment_url, l.attachment_name, l.id, true)}
         </div>
-        <p class="text-sm font-semibold text-white mt-1">${escHtml(l.staff_masterlist?.name || '-')}</p>
-        <p class="text-[11px] text-slate-400">${escHtml(l.staff_masterlist?.department || '-')}${l.notes ? ' • ' + escHtml(l.notes) : ''}</p>
-        ${renderAttachmentBadge(l.attachment_url, l.attachment_name)}
+        <div class="shrink-0 flex items-center gap-1.5">
+          <button type="button" onclick="openEditLeaveModal('${l.id}')" class="text-xs font-medium text-blue-300 bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 px-2.5 py-1.5 rounded-lg transition">
+            Edit
+          </button>
+          <button type="button" onclick="deleteLeave('${l.id}')" class="text-xs font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 px-2.5 py-1.5 rounded-lg transition">
+            Padam
+          </button>
+        </div>
       </div>
-      <button type="button" onclick="deleteLeave('${l.id}')" class="text-xs text-rose-400 bg-rose-500/10 px-2.5 py-1.5 rounded-lg">Padam</button>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function renderRecentLogs() {
@@ -336,17 +375,24 @@ function renderRecentLogs() {
     return;
   }
   el.innerHTML = filtered.map(l => `
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-start justify-between gap-2">
-      <div>
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-start justify-between gap-2.5">
+      <div class="min-w-0 flex-1">
         <div class="flex items-center gap-2">
           <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">${escHtml(l.category)}</span>
           <span class="text-[11px] text-slate-400">${escHtml(l.log_date)}</span>
         </div>
-        <p class="text-sm font-semibold text-white mt-1">${escHtml(l.staff_masterlist?.name || 'Catatan Umum')}</p>
+        <p class="text-sm font-semibold text-white mt-1 truncate">${escHtml(l.staff_masterlist?.name || 'Catatan Umum')}</p>
         <p class="text-[11px] text-slate-300 mt-0.5">${escHtml(l.notes || '-')}</p>
-        ${renderAttachmentBadge(l.attachment_url, l.attachment_name)}
+        ${renderAttachmentStatus(l.attachment_url, l.attachment_name, l.id, false)}
       </div>
-      <button type="button" onclick="deleteSvLog('${l.id}')" class="text-xs text-rose-400 bg-rose-500/10 px-2.5 py-1.5 rounded-lg">Padam</button>
+      <div class="shrink-0 flex items-center gap-1.5">
+        <button type="button" onclick="openEditLogModal('${l.id}')" class="text-xs font-medium text-blue-300 bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 px-2.5 py-1.5 rounded-lg transition">
+          Edit
+        </button>
+        <button type="button" onclick="deleteSvLog('${l.id}')" class="text-xs font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 px-2.5 py-1.5 rounded-lg transition">
+          Padam
+        </button>
+      </div>
     </div>
   `).join('');
 }
@@ -369,14 +415,14 @@ function renderStaffList() {
 
     return `
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-2">
-        <div>
+        <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5">
-            <p class="text-sm font-semibold text-white">${escHtml(s.name)}</p>
+            <p class="text-sm font-semibold text-white truncate">${escHtml(s.name)}</p>
             ${roleBadge}
           </div>
-          <p class="text-[11px] text-slate-400 mt-0.5">${escHtml(s.department)} • ${escHtml(s.position)}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5 truncate">${escHtml(s.department)} • ${escHtml(s.position)}</p>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="shrink-0 flex items-center gap-1.5">
           <span class="text-[10px] font-semibold px-2 py-1 rounded-lg bg-slate-800 text-blue-300">Shift ${escHtml(s.shift)}</span>
           <button type="button" onclick="openEditStaffModal(${s.staff_no})" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Edit</button>
         </div>
@@ -399,6 +445,7 @@ function setupFilePickers(prefix, onSelect) {
 
 function renderSelectedFilePreview(previewId, file, clearFnName) {
   const box = document.getElementById(previewId);
+  if (!box) return;
   if (!file) {
     box.classList.add('hidden');
     box.innerHTML = '';
@@ -407,38 +454,51 @@ function renderSelectedFilePreview(previewId, file, clearFnName) {
   const sizeKB = Math.max(1, Math.round(file.size / 1024));
   const isImg = file.type && file.type.startsWith('image/');
   const thumbHtml = isImg
-    ? `<img src="${URL.createObjectURL(file)}" class="w-10 h-10 rounded-lg object-cover border border-slate-700" />`
-    : `<div class="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center text-lg">📄</div>`;
+    ? `<img src="${URL.createObjectURL(file)}" class="w-10 h-10 shrink-0 rounded-lg object-cover border border-slate-700" />`
+    : `<div class="w-10 h-10 shrink-0 rounded-lg bg-slate-800 flex items-center justify-center text-lg">📄</div>`;
 
   box.classList.remove('hidden');
   box.innerHTML = `
-    <div class="flex items-center gap-2.5 min-w-0">
+    <div class="flex items-center gap-2.5 min-w-0 flex-1">
       ${thumbHtml}
-      <div class="min-w-0">
+      <div class="min-w-0 flex-1">
         <p class="text-xs font-medium text-white truncate">${escHtml(file.name)}</p>
         <p class="text-[10px] text-slate-400">${sizeKB} KB • Sedia dimuat naik</p>
       </div>
     </div>
-    <button type="button" onclick="${clearFnName}()" class="text-xs text-rose-400 px-2 py-1">✕</button>
+    <button type="button" onclick="${clearFnName}()" class="shrink-0 text-xs text-rose-400 px-2 py-1">✕</button>
   `;
+}
+
+function resetFileInputs(prefix) {
+  ['cam', 'gal', 'doc'].forEach(k => {
+    const el = document.getElementById(`${prefix}-${k}-input`);
+    if (el) el.value = '';
+  });
 }
 
 window.clearLeaveFile = function() {
   selectedLeaveFile = null;
-  ['cam', 'gal', 'doc'].forEach(k => {
-    const el = document.getElementById(`leave-${k}-input`);
-    if (el) el.value = '';
-  });
+  resetFileInputs('leave');
   renderSelectedFilePreview('leave-file-preview', null, 'clearLeaveFile');
 };
 
 window.clearLogFile = function() {
   selectedLogFile = null;
-  ['cam', 'gal', 'doc'].forEach(k => {
-    const el = document.getElementById(`log-${k}-input`);
-    if (el) el.value = '';
-  });
+  resetFileInputs('log');
   renderSelectedFilePreview('log-file-preview', null, 'clearLogFile');
+};
+
+window.clearEditLeaveFile = function() {
+  selectedEditLeaveFile = null;
+  resetFileInputs('edit-leave');
+  renderSelectedFilePreview('edit-leave-file-preview', null, 'clearEditLeaveFile');
+};
+
+window.clearEditLogFile = function() {
+  selectedEditLogFile = null;
+  resetFileInputs('edit-log');
+  renderSelectedFilePreview('edit-log-file-preview', null, 'clearEditLogFile');
 };
 
 setupFilePickers('leave', (file) => {
@@ -449,6 +509,16 @@ setupFilePickers('leave', (file) => {
 setupFilePickers('log', (file) => {
   selectedLogFile = file;
   renderSelectedFilePreview('log-file-preview', file, 'clearLogFile');
+});
+
+setupFilePickers('edit-leave', (file) => {
+  selectedEditLeaveFile = file;
+  renderSelectedFilePreview('edit-leave-file-preview', file, 'clearEditLeaveFile');
+});
+
+setupFilePickers('edit-log', (file) => {
+  selectedEditLogFile = file;
+  renderSelectedFilePreview('edit-log-file-preview', file, 'clearEditLogFile');
 });
 
 async function compressImageIfNeeded(file) {
@@ -501,7 +571,7 @@ async function uploadFileToSupabase(file, folder) {
     .upload(filePath, processed, { upsert: false });
 
   if (upErr) {
-    throw new Error('Gagal muat naik dokumen (' + upErr.message + '). Pastikan SQL Storage Langkah 1 sudah dijalankan.');
+    throw new Error('Gagal muat naik dokumen (' + upErr.message + ').');
   }
 
   const { data } = supabaseClient.storage.from('sv-documents').getPublicUrl(filePath);
@@ -534,6 +604,197 @@ window.openAttachmentModal = function(url, name) {
 window.closeAttachmentModal = function() {
   document.getElementById('attachment-modal').classList.add('hidden');
 };
+
+// ===== MODAL EDIT REKOD CUTI / TAMBAH DOKUMEN =====
+window.openEditLeaveModal = function(leaveId) {
+  const rec = dayLeaves.find(l => l.id === leaveId);
+  if (!rec) return;
+
+  // Tutup modal ringkasan jika dibuka dari kad MC/EL/AL/UL di Dashboard
+  closeSummaryModal();
+
+  document.getElementById('edit-leave-id').value = rec.id;
+  document.getElementById('edit-leave-date').value = rec.leave_date;
+  document.getElementById('edit-leave-type').value = rec.leave_type;
+  document.getElementById('edit-leave-staff').value = String(rec.staff_no);
+  document.getElementById('edit-leave-notes').value = rec.notes || '';
+
+  shouldRemoveLeaveAttachment = false;
+  window.clearEditLeaveFile();
+
+  const existingWrap = document.getElementById('edit-leave-existing-wrap');
+  if (rec.attachment_url) {
+    existingWrap.classList.remove('hidden');
+    document.getElementById('edit-leave-existing-name').textContent = rec.attachment_name || 'Lampiran Dokumen';
+    document.getElementById('edit-leave-view-existing').onclick = () => {
+      openAttachmentModal(rec.attachment_url, rec.attachment_name || 'Lampiran');
+    };
+  } else {
+    existingWrap.classList.add('hidden');
+  }
+
+  document.getElementById('edit-leave-modal').classList.remove('hidden');
+};
+
+window.closeEditLeaveModal = function() {
+  document.getElementById('edit-leave-modal').classList.add('hidden');
+};
+
+window.removeExistingLeaveAttachment = function() {
+  shouldRemoveLeaveAttachment = true;
+  document.getElementById('edit-leave-existing-wrap').classList.add('hidden');
+};
+
+window.deleteLeaveFromEditModal = async function() {
+  const leaveId = document.getElementById('edit-leave-id').value;
+  if (!leaveId) return;
+  if (!confirm('Padam rekod cuti staf ini?')) return;
+
+  const { error } = await supabaseClient.from('leave_records').delete().eq('id', leaveId);
+  if (error) {
+    alert('Gagal padam rekod: ' + error.message);
+  } else {
+    closeEditLeaveModal();
+    await loadDayRecords();
+  }
+};
+
+document.getElementById('edit-leave-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const leaveId = document.getElementById('edit-leave-id').value;
+  const staffNo = parseInt(document.getElementById('edit-leave-staff').value, 10);
+  if (!leaveId || !staffNo) return;
+
+  const submitBtn = document.getElementById('edit-leave-submit-btn');
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Sedang mengemaskini...';
+
+  try {
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    const updatePayload = {
+      user_id: user.id,
+      staff_no: staffNo,
+      leave_date: document.getElementById('edit-leave-date').value,
+      leave_type: document.getElementById('edit-leave-type').value,
+      notes: document.getElementById('edit-leave-notes').value.trim()
+    };
+
+    if (selectedEditLeaveFile) {
+      submitBtn.textContent = 'Memuat naik dokumen...';
+      const uploaded = await uploadFileToSupabase(selectedEditLeaveFile, 'leaves');
+      updatePayload.attachment_url = uploaded.url;
+      updatePayload.attachment_name = uploaded.name;
+    } else if (shouldRemoveLeaveAttachment) {
+      updatePayload.attachment_url = null;
+      updatePayload.attachment_name = null;
+    }
+
+    const { error } = await supabaseClient
+      .from('leave_records')
+      .update(updatePayload)
+      .eq('id', leaveId);
+
+    if (error) {
+      alert(error.code === '23505' ? 'Staf ini sudah mempunyai rekod cuti lain pada tarikh tersebut!' : 'Gagal kemaskini: ' + error.message);
+    } else {
+      window.clearEditLeaveFile();
+      closeEditLeaveModal();
+      await loadDayRecords();
+      alert('Rekod cuti berjaya dikemaskini!');
+    }
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Simpan Perubahan';
+  }
+});
+
+// ===== MODAL EDIT CATATAN SV / TAMBAH BUKTI =====
+window.openEditLogModal = function(logId) {
+  const rec = dayLogs.find(l => l.id === logId);
+  if (!rec) return;
+
+  document.getElementById('edit-log-id').value = rec.id;
+  document.getElementById('edit-log-staff').value = rec.staff_no ? String(rec.staff_no) : '';
+  document.getElementById('edit-log-category').value = rec.category || 'Lain-lain';
+  document.getElementById('edit-log-notes').value = rec.notes || '';
+
+  shouldRemoveLogAttachment = false;
+  window.clearEditLogFile();
+
+  const existingWrap = document.getElementById('edit-log-existing-wrap');
+  if (rec.attachment_url) {
+    existingWrap.classList.remove('hidden');
+    document.getElementById('edit-log-existing-name').textContent = rec.attachment_name || 'Lampiran Bukti';
+    document.getElementById('edit-log-view-existing').onclick = () => {
+      openAttachmentModal(rec.attachment_url, rec.attachment_name || 'Lampiran Bukti');
+    };
+  } else {
+    existingWrap.classList.add('hidden');
+  }
+
+  document.getElementById('edit-log-modal').classList.remove('hidden');
+};
+
+window.closeEditLogModal = function() {
+  document.getElementById('edit-log-modal').classList.add('hidden');
+};
+
+window.removeExistingLogAttachment = function() {
+  shouldRemoveLogAttachment = true;
+  document.getElementById('edit-log-existing-wrap').classList.add('hidden');
+};
+
+document.getElementById('edit-log-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const logId = document.getElementById('edit-log-id').value;
+  if (!logId) return;
+
+  const submitBtn = document.getElementById('edit-log-submit-btn');
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Sedang mengemaskini...';
+
+  try {
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    const staffVal = document.getElementById('edit-log-staff').value;
+    const updatePayload = {
+      user_id: user.id,
+      staff_no: staffVal ? parseInt(staffVal, 10) : null,
+      category: document.getElementById('edit-log-category').value,
+      notes: document.getElementById('edit-log-notes').value.trim()
+    };
+
+    if (selectedEditLogFile) {
+      submitBtn.textContent = 'Memuat naik lampiran...';
+      const uploaded = await uploadFileToSupabase(selectedEditLogFile, 'logs');
+      updatePayload.attachment_url = uploaded.url;
+      updatePayload.attachment_name = uploaded.name;
+    } else if (shouldRemoveLogAttachment) {
+      updatePayload.attachment_url = null;
+      updatePayload.attachment_name = null;
+    }
+
+    const { error } = await supabaseClient
+      .from('supervisor_logs')
+      .update(updatePayload)
+      .eq('id', logId);
+
+    if (error) {
+      alert('Gagal kemaskini catatan: ' + error.message);
+    } else {
+      window.clearEditLogFile();
+      closeEditLogModal();
+      await loadDayRecords();
+      alert('Catatan SV berjaya dikemaskini!');
+    }
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Simpan Perubahan';
+  }
+});
 
 // ===== JANA & HANTAR LAPORAN ATTENDANCE KE WHATSAPP =====
 const MONTHS_EN = [
@@ -580,7 +841,6 @@ function generateWhatsAppReportText() {
   const leaveMap = new Map();
   dayLeaves.forEach(l => leaveMap.set(l.staff_no, l));
 
-  // Kumpulkan staf mengikut Department
   const groups = new Map();
   shiftStaff.forEach(s => {
     let deptName = (s.department || 'LAIN-LAIN').trim().toUpperCase();
@@ -591,7 +851,6 @@ function generateWhatsAppReportText() {
     groups.get(deptName).push(s);
   });
 
-  // Susun urutan Department mengikut format laporan GSM
   const deptKeys = [...groups.keys()].sort((a, b) => {
     const idxA = DEPT_ORDER_PRIORITY.indexOf(a);
     const idxB = DEPT_ORDER_PRIORITY.indexOf(b);
@@ -678,12 +937,12 @@ window.openSummaryModal = function(type) {
     const presentStaff = shiftStaff.filter(s => !absentNos.has(s.staff_no));
     titleEl.textContent = `Hadir / Masuk Kerja (${presentStaff.length})`;
     bodyEl.innerHTML = presentStaff.map(s => `
-      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex justify-between items-center">
-        <div>
-          <p class="text-sm font-medium text-white">${escHtml(s.name)}</p>
-          <p class="text-[11px] text-slate-400">${escHtml(s.department)}</p>
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex justify-between items-center gap-2">
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-white truncate">${escHtml(s.name)}</p>
+          <p class="text-[11px] text-slate-400 truncate">${escHtml(s.department)}</p>
         </div>
-        <span class="text-[10px] text-emerald-400 font-semibold">HADIR</span>
+        <span class="shrink-0 text-[10px] text-emerald-400 font-semibold">HADIR</span>
       </div>
     `).join('');
   } else {
@@ -694,13 +953,18 @@ window.openSummaryModal = function(type) {
       bodyEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Tiada staf direkodkan dalam kategori ${type} pada tarikh ini.</p>`;
     } else {
       bodyEl.innerHTML = items.map(l => `
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex justify-between items-start gap-2">
-          <div>
-            <p class="text-sm font-medium text-white">${escHtml(l.staff_masterlist?.name || '-')}</p>
-            <p class="text-[11px] text-slate-400">${escHtml(l.staff_masterlist?.department || '-')}${l.notes ? ' • ' + escHtml(l.notes) : ''}</p>
-            ${renderAttachmentBadge(l.attachment_url, l.attachment_name)}
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex justify-between items-start gap-2.5">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${meta.cls}">${escHtml(type)}</span>
+              <p class="text-sm font-medium text-white truncate">${escHtml(l.staff_masterlist?.name || '-')}</p>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">${escHtml(l.staff_masterlist?.department || '-')}${l.notes ? ' • ' + escHtml(l.notes) : ''}</p>
+            ${renderAttachmentStatus(l.attachment_url, l.attachment_name, l.id, true)}
           </div>
-          <span class="text-[10px] font-bold px-2 py-1 rounded border ${meta.cls}">${escHtml(type)}</span>
+          <button type="button" onclick="openEditLeaveModal('${l.id}')" class="shrink-0 text-xs font-medium text-blue-300 bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 px-2.5 py-1.5 rounded-lg">
+            Edit
+          </button>
         </div>
       `).join('');
     }
@@ -846,7 +1110,7 @@ document.getElementById('add-staff-form').addEventListener('submit', async (e) =
   }
 });
 
-// ===== FORMS: SIMPAN CUTI / MC & CATATAN SV (DENGAN UPLOAD) =====
+// ===== FORMS: SIMPAN REKOD CUTI BARU & CATATAN SV BARU =====
 document.getElementById('leave-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const submitBtn = document.getElementById('leave-submit-btn');
@@ -875,7 +1139,7 @@ document.getElementById('leave-form').addEventListener('submit', async (e) => {
 
     const { error } = await supabaseClient.from('leave_records').insert([payload]);
     if (error) {
-      alert(error.code === '23505' ? 'Staf ini sudah ada rekod cuti pada tarikh tersebut!' : 'Ralat: ' + error.message);
+      alert(error.code === '23505' ? 'Staf ini sudah ada rekod cuti pada tarikh tersebut! Sila tekan butang Edit pada rekod sedia ada.' : 'Ralat: ' + error.message);
     } else {
       document.getElementById('leave-notes').value = '';
       document.getElementById('leave-staff').value = '';
