@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sv-record-v3';
+const CACHE_NAME = 'sv-record-v4';
 const ASSETS = ['./', './index.html', './app.js', './manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -23,13 +23,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        const resClone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resClone));
-        return response;
-      })
-      .catch(() => caches.match(event.request))
-  );
+  const url = new URL(event.request.url);
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-cache' })
+        .then((response) => {
+          const resClone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(url.pathname, resClone));
+          return response;
+        })
+        .catch(() => caches.match(url.pathname) || caches.match(event.request, { ignoreSearch: true }))
+    );
+  }
 });
