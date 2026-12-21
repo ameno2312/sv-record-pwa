@@ -1,70 +1,1220 @@
-<!DOCTYPE html><html lang="ms" class="dark"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /><meta name="theme-color" content="#0f172a" /><title>SV Record - GSM PONSB</title><link rel="manifest" href="manifest.json" />
-<script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style> :root { color-scheme: dark; } .hidden { display: none !important; } body { padding-bottom: env(safe-area-inset-bottom); -webkit-tap-highlight-color: transparent; overflow-x: hidden; } .top-header { padding-top: max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem)); padding-bottom: 0.75rem; -webkit-transform: translateZ(0); transform: translateZ(0); }
-.app-main { padding-top: calc(env(safe-area-inset-top, 0px) + 5.25rem); } .bottom-nav { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); -webkit-transform: translateZ(0); transform: translateZ(0); } select, input, textarea { font-size: 16px !important; box-sizing: border-box; } .lbl { display: block; font-size: 11px; font-weight: 500; color: #cbd5e1; margin-bottom: 0.375rem; } .card { background-color: #0f172a; border: 1px solid #1e293b; border-radius: 1rem; padding: 1rem; }
-.field-control { display: block; width: 100%; min-width: 0; max-width: 100%; height: 48px; border-radius: 0.75rem; background-color: #020617; border: 1px solid #1e293b; padding: 0 0.875rem; color: #f8fafc; -webkit-appearance: none; appearance: none; } .field-control:focus { outline: none; border-color: #3b82f6; } .field-select { padding-right: 2.5rem !important;
-background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.85rem center; background-size: 1rem 1rem; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; } .header-select { -webkit-appearance: none; appearance: none;
-padding-right: 2rem !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2393c5fd' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.6rem center; background-size: 0.9rem 0.9rem; } .field-date-wrap { position: relative; display: flex; align-items: center; width: 100%; min-width: 0;
-max-width: 100%; height: 48px; border-radius: 0.75rem; background-color: #020617; border: 1px solid #1e293b; overflow: hidden; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='1.8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'/%3E%3C/svg%3E"); background-repeat: no-repeat;
-background-position: right 0.85rem center; background-size: 1rem 1rem; } .field-date-wrap:focus-within { border-color: #3b82f6; } .field-date-input { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; height: 100%; background: transparent; border: 0; padding: 0 2.4rem 0 0.875rem; margin: 0; color: #f8fafc; outline: none; } input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; display: flex; align-items: center; height: 100%; }
-input[type="date"]::-webkit-datetime-edit { padding: 0; display: flex; align-items: center; } input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; right: 0; width: 2.5rem; height: 100%; cursor: pointer; } .up-btn { min-width: 0; background: #020617; border: 1px solid #1e293b; border-radius: 0.75rem; padding: 0.625rem 0.5rem; font-size: 11px; font-weight: 500; color: #e2e8f0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-gap: 0.25rem; } .up-btn:active { transform: scale(0.98); background: #1e293b; } .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; } @media (min-width: 640px) { .modal-bg { align-items: center; padding: 1rem; } .modal-box { border-radius: 1.5rem !important; border: 1px solid #1e293b !important; } } .modal-box { width: 100%;
-max-width: 32rem; background: #0f172a; border-top: 1px solid #1e293b; border-radius: 1.5rem 1.5rem 0 0; padding: 1.25rem; max-height: 90vh; overflow-y: auto; } .close-x { width: 2rem; height: 2rem; flex-shrink: 0; border-radius: 9999px; background: #1e293b; color: #cbd5e1; display: flex; align-items: center; justify-content: center; } </style><script> window.forceClearCacheAndReload = async function(btnEl, keepSession) { if (btnEl) { btnEl.textContent = '⏳ Sedang membuang cache...';
-btnEl.disabled = true; } var msgEl = document.getElementById('auth-msg'); if (msgEl) { msgEl.className = 'text-xs text-center text-blue-400 min-h-[1rem]'; msgEl.textContent = 'Membersihkan cache & memuat turun versi terkini...'; } async function doCleanup() { try { if ('caches' in window) { var ks = await caches.keys(); await Promise.all(ks.map(function(k) { return caches.delete(k); })); } } catch (e) {}
-try { if ('serviceWorker' in navigator) { var rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function(r) { return r.unregister(); })); } } catch (e) {} try { var saved = {}; if (keepSession) { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('sb-') === 0) saved[k] = localStorage.getItem(k); } } localStorage.clear(); sessionStorage.clear(); Object.keys(saved).forEach(function(k) { localStorage.setItem(k, saved[k]);
-}); } catch (e) {} try { await Promise.all(['./', './index.html', './app.js', './sw.js', './manifest.json'].map(function(f) { return fetch(f, { cache: 'reload' }).catch(function() {}); })); } catch (e) {} } await Promise.race([doCleanup(), new Promise(function(r) { setTimeout(r, 1500); })]); window.location.replace(window.location.pathname + '?v=' + Date.now() + '&cleared=1'); }; window.addEventListener('DOMContentLoaded', function() { var p = new URLSearchParams(window.location.search);
-if (p.get('cleared') === '1') { var m = document.getElementById('auth-msg'); if (m) { m.className = 'text-xs text-center text-emerald-400 min-h-[1rem]'; m.textContent = '✓ Cache dibersihkan! Versi terkini dimuatkan.'; } p.delete('cleared'); window.history.replaceState({}, '', window.location.pathname + (p.toString() ? '?' + p.toString() : '')); } }); </script></head><body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
-<div id="auth-section" class="min-h-screen flex items-center justify-center px-5"><div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl"><div class="mb-6"><div class="w-11 h-11 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 font-bold text-lg mb-3">SV</div><h1 class="text-2xl font-bold text-white">SV Record</h1><p class="text-xs text-slate-400 mt-1">Goodwill Square Malaysia • PONSB TGM (TF2)</p></div>
-<form id="login-form" class="space-y-4"><div><label class="lbl">Email Supervisor</label><input id="email" type="email" required placeholder="nama@email.com" class="field-control" /></div><div><label class="lbl">Kata Laluan</label><input id="password" type="password" required placeholder="••••••••" class="field-control" /></div><button id="btn-login" type="submit" class="w-full h-12 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl">Log Masuk</button>
-<p id="auth-msg" class="text-xs text-center text-red-400 min-h-[1rem]"></p><button id="btn-clear-cache" type="button" onclick="window.forceClearCacheAndReload(this, false)" class="w-full h-11 bg-slate-800/80 border border-slate-700 text-slate-200 text-xs font-medium rounded-xl">↻ Clear Cache &amp; Refresh App</button></form></div></div><div id="app-section" class="hidden max-w-lg mx-auto pb-28">
-<header id="top-header" class="top-header fixed top-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur-lg border-b border-slate-800"><div class="max-w-lg mx-auto px-4 flex items-center justify-between gap-3"><div class="min-w-0"><h1 id="page-title" class="text-lg font-bold text-white truncate">Dashboard</h1><p class="text-[11px] text-slate-400 truncate">PONSB TGM (TF2) • <span id="header-shift-label">Shift A</span></p></div>
-<select id="global-shift" class="header-select h-9 shrink-0 bg-slate-950 border border-slate-700 font-semibold text-blue-300 rounded-xl pl-3"><option value="A">Shift A</option><option value="B">Shift B</option><option value="ALL">Semua</option></select></div></header><main id="app-main" class="app-main px-4 space-y-5"><section id="tab-home" class="space-y-4"><div class="card !p-3.5 flex items-center justify-between gap-3"><div class="min-w-0">
-<p class="text-xs font-semibold text-white">Tarikh Laporan</p><p class="text-[11px] text-slate-400">Pilih tarikh kehadiran</p></div><div class="field-date-wrap !w-44 !h-10 shrink-0"><input id="dash-date" type="date" class="field-date-input" /></div></div><button type="button" onclick="openSummaryModal('PRESENT')" class="w-full text-left bg-gradient-to-br from-emerald-600/20 to-slate-900 border border-emerald-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
-<div class="flex items-center justify-between gap-3"><div><p class="text-xs font-medium text-emerald-300">Hadir / Masuk Kerja</p><div class="flex items-baseline gap-2 mt-1"><span id="stat-present" class="text-3xl font-bold text-white">0</span><span id="stat-total" class="text-sm text-slate-400">/ 0 staf</span></div></div><div class="w-12 h-12 shrink-0 rounded-2xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-xl font-bold">✓</div></div>
-<p class="text-[11px] text-emerald-200/70 mt-2">Tekan untuk lihat senarai penuh →</p></button><div class="grid grid-cols-2 gap-3"><button type="button" onclick="openSummaryModal('MC')" class="min-w-0 text-left bg-slate-900 border border-rose-500/30 rounded-2xl p-4 active:scale-[0.98]"><p class="text-xs font-medium text-rose-300 truncate">Sick Leave (MC)</p><p id="stat-mc" class="text-2xl font-bold text-white mt-1.5">0</p><p class="text-[10px] text-slate-400 mt-1">Lihat / Edit →</p></button>
-<button type="button" onclick="openSummaryModal('EL')" class="min-w-0 text-left bg-slate-900 border border-amber-500/30 rounded-2xl p-4 active:scale-[0.98]"><p class="text-xs font-medium text-amber-300 truncate">Emergency (EL)</p><p id="stat-el" class="text-2xl font-bold text-white mt-1.5">0</p><p class="text-[10px] text-slate-400 mt-1">Lihat / Edit →</p></button>
-<button type="button" onclick="openSummaryModal('AL')" class="min-w-0 text-left bg-slate-900 border border-sky-500/30 rounded-2xl p-4 active:scale-[0.98]"><p class="text-xs font-medium text-sky-300 truncate">Annual Leave (AL)</p><p id="stat-al" class="text-2xl font-bold text-white mt-1.5">0</p><p class="text-[10px] text-slate-400 mt-1">Lihat / Edit →</p></button>
-<button type="button" onclick="openSummaryModal('UL')" class="min-w-0 text-left bg-slate-900 border border-purple-500/30 rounded-2xl p-4 active:scale-[0.98]"><p class="text-xs font-medium text-purple-300 truncate">Unpaid Leave (UL)</p><p id="stat-ul" class="text-2xl font-bold text-white mt-1.5">0</p><p class="text-[10px] text-slate-400 mt-1">Lihat / Edit →</p></button></div><div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 space-y-3"><div>
-<h3 class="text-sm font-semibold text-white">Laporan Kehadiran WhatsApp</h3><p class="text-[11px] text-slate-400">Format rasmi GSM • PONSB TGM (TF2)</p></div><label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer"><input id="wa-merge-sps" type="checkbox" checked class="w-4 h-4 shrink-0 rounded accent-emerald-500" /><span>Gabung semua sub-bahagian SPS menjadi <b>SPS</b></span></label><div class="flex gap-2.5">
-<button type="button" onclick="sendAttendanceToWhatsApp()" class="flex-1 h-11 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 rounded-xl text-xs flex items-center justify-center gap-2"><span>📲</span><span>Hantar ke WhatsApp</span></button><button type="button" onclick="openWhatsAppPreview()" class="h-11 bg-slate-800 text-slate-200 font-medium px-4 rounded-xl text-xs shrink-0">Preview</button></div></div><div class="card"><div class="mb-3">
-<h3 class="text-sm font-semibold text-white">Tidak Hadir Hari Ini</h3><p class="text-[11px] text-slate-400">Tekan Edit untuk kemas kini atau muat naik dokumen</p></div><div id="dash-leave-list" class="space-y-2.5"><p class="text-xs text-slate-400">Semua staf hadir (tiada rekod cuti).</p></div></div></section><section id="tab-attendance" class="hidden space-y-4"><form id="leave-form" class="card space-y-3.5"><div><h2 class="text-sm font-semibold text-white">Rekod MC / Cuti Staf</h2>
-<p class="text-[11px] text-slate-400 mt-0.5">Supervisor &amp; Leader di atas, staf lain ikut A–Z.</p></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"><div class="min-w-0"><label class="lbl">Tarikh</label><div class="field-date-wrap"><input id="leave-date" type="date" required class="field-date-input" /></div></div><div class="min-w-0"><label class="lbl">Jenis Cuti</label><select id="leave-type" class="field-control field-select"><option value="MC">Sick Leave (MC)</option>
-<option value="EL">Emergency Leave (EL)</option><option value="AL">Annual Leave (AL)</option><option value="UL">Unpaid Leave (UL)</option></select></div></div><div><label class="lbl">Pilih Nama Staf (Masterlist A–Z)</label><select id="leave-staff" required class="field-control field-select"><option value="">-- Memuatkan senarai staf --</option></select></div><div><label class="lbl">Catatan (Pilihan)</label>
-<input id="leave-notes" type="text" placeholder="Contoh: Demam, ada sijil MC klinik" class="field-control" /></div><div class="space-y-2"><label class="lbl !mb-0">Lampiran Sijil MC / Dokumen (Pilihan)</label><input id="leave-cam-input" type="file" accept="image/*" capture="environment" class="hidden" /><input id="leave-gal-input" type="file" accept="image/*" class="hidden" /><input id="leave-doc-input" type="file" accept=".pdf,.doc,.docx,image/*" class="hidden" />
-<div class="grid grid-cols-3 gap-2.5"><button type="button" onclick="document.getElementById('leave-cam-input').click()" class="up-btn"><span>📷</span><span class="truncate">Snap Gambar</span></button><button type="button" onclick="document.getElementById('leave-gal-input').click()" class="up-btn"><span>🖼️</span><span class="truncate">Galeri Foto</span></button><button type="button" onclick="document.getElementById('leave-doc-input').click()" class="up-btn"><span>📄</span>
-<span class="truncate">Fail / PDF</span></button></div><div id="leave-file-preview" class="hidden bg-slate-950 border border-blue-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2"></div></div><button id="leave-submit-btn" type="submit" class="w-full h-12 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl text-sm">Simpan Rekod Cuti / MC</button></form><form id="log-form" class="card space-y-3.5"><div>
-<h2 class="text-sm font-semibold text-white">Rekod Teguran / Salah Timestamp</h2><p class="text-[11px] text-slate-400 mt-0.5">Rekod disiplin, kelewatan, atau isu punch card.</p></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"><div class="min-w-0"><label class="lbl">Nama Staf (Pilihan)</label><select id="log-staff" class="field-control field-select"></select></div><div class="min-w-0"><label class="lbl">Kategori Isu</label><select id="log-category" class="field-control field-select">
-<option value="Late/Mengular">Late / Mengular</option><option value="Timestamp">Salah Timestamp</option><option value="Teguran">Teguran Lisan</option><option value="Lain-lain">Lain-lain</option></select></div></div><div><label class="lbl">Catatan Ringkas</label><input id="log-notes" type="text" required placeholder="Catatan ringkas isu..." class="field-control" /></div><div class="space-y-2"><label class="lbl !mb-0">Lampiran Bukti (Pilihan)</label>
-<input id="log-cam-input" type="file" accept="image/*" capture="environment" class="hidden" /><input id="log-gal-input" type="file" accept="image/*" class="hidden" /><input id="log-doc-input" type="file" accept=".pdf,.doc,.docx,image/*" class="hidden" /><div class="grid grid-cols-3 gap-2.5"><button type="button" onclick="document.getElementById('log-cam-input').click()" class="up-btn"><span>📷</span><span class="truncate">Snap Gambar</span></button>
-<button type="button" onclick="document.getElementById('log-gal-input').click()" class="up-btn"><span>🖼️</span><span class="truncate">Galeri Foto</span></button><button type="button" onclick="document.getElementById('log-doc-input').click()" class="up-btn"><span>📄</span><span class="truncate">Fail / PDF</span></button></div><div id="log-file-preview" class="hidden bg-slate-950 border border-blue-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2"></div></div>
-<button id="log-submit-btn" type="submit" class="w-full h-11 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl text-xs">Simpan Catatan SV</button></form><div class="space-y-2"><h3 class="text-sm font-semibold text-white">Rekod Cuti Pada Tarikh Ini</h3><div id="recent-leaves-list" class="space-y-2.5"></div></div><div class="space-y-2"><h3 class="text-sm font-semibold text-white">Catatan SV Pada Tarikh Ini</h3><div id="recent-logs-list" class="space-y-2.5"></div></div></section>
-<section id="tab-staff" class="hidden space-y-3"><div class="flex items-center gap-2.5"><input id="staff-search" type="search" placeholder="Cari nama atau dept..." class="field-control !bg-slate-900 flex-1" /><button type="button" onclick="openAddStaffModal()" class="h-12 shrink-0 bg-blue-600 text-white text-xs font-semibold px-4 rounded-xl">+ Tambah</button></div><p class="text-[11px] text-slate-400">Menunjukkan <span id="staff-count-label">0</span> staf (SV &amp;
-Leader di atas, lain-lain A–Z).</p><div id="staff-list-container" class="space-y-2"></div></section><section id="tab-settings" class="hidden space-y-4"><div class="card space-y-2"><p class="text-xs text-slate-400">Akaun Log Masuk</p><p id="settings-email" class="text-sm font-semibold text-white break-all">-</p><p class="text-[11px] text-emerald-400">● Disambung ke Supabase Masterlist &amp; Storage</p></div><div class="card space-y-3"><h3 class="text-sm font-semibold text-white">Tindakan</h3>
-<button type="button" onclick="refreshAllData()" class="w-full h-12 bg-slate-800 text-white text-sm font-medium rounded-xl">↻ Muat Semula Data Terkini</button><button type="button" onclick="window.forceClearCacheAndReload(this, true)" class="w-full h-12 bg-slate-800/70 border border-slate-700 text-slate-300 text-sm font-medium rounded-xl">🧹 Clear Cache &amp; Refresh App</button>
-<button id="btn-logout" type="button" class="w-full h-12 bg-rose-600/20 border border-rose-500/40 text-rose-300 text-sm font-semibold rounded-xl">Log Keluar</button></div></section></main><nav class="bottom-nav fixed bottom-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800"><div class="max-w-lg mx-auto grid grid-cols-4 pt-2"><button type="button" data-tab="home" class="nav-btn flex flex-col items-center gap-1 py-1 text-blue-400"><span class="text-lg">🏠</span>
-<span class="text-[10px] font-medium">Home</span></button><button type="button" data-tab="attendance" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400"><span class="text-lg">📝</span><span class="text-[10px] font-medium">Attendance</span></button><button type="button" data-tab="staff" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400"><span class="text-lg">👥</span><span class="text-[10px] font-medium">Staff</span></button>
-<button type="button" data-tab="settings" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400"><span class="text-lg">⚙️</span><span class="text-[10px] font-medium">Settings</span></button></div></nav></div><div id="detail-modal" class="hidden modal-bg"><div class="modal-box !max-h-[80vh] flex flex-col"><div class="flex items-center justify-between pb-3 border-b border-slate-800"><h3 id="modal-title" class="text-base font-bold text-white">Senarai Staf</h3>
-<button type="button" onclick="closeSummaryModal()" class="close-x">✕</button></div><div id="modal-body" class="overflow-y-auto pt-3 space-y-2 pb-6"></div></div></div><div id="edit-leave-modal" class="hidden modal-bg"><div class="modal-box space-y-4"><div class="flex items-center justify-between pb-2 border-b border-slate-800"><div><h3 class="text-base font-bold text-white">Kemaskini Rekod Cuti / MC</h3><p class="text-[11px] text-slate-400">Ubah cuti atau tambah dokumen</p></div>
-<button type="button" onclick="closeEditLeaveModal()" class="close-x">✕</button></div><form id="edit-leave-form" class="space-y-3.5 pb-4"><input id="edit-leave-id" type="hidden" value="" /><div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"><div class="min-w-0"><label class="lbl">Tarikh</label><div class="field-date-wrap"><input id="edit-leave-date" type="date" required class="field-date-input" /></div></div><div class="min-w-0"><label class="lbl">Jenis Cuti</label>
-<select id="edit-leave-type" class="field-control field-select"><option value="MC">Sick Leave (MC)</option><option value="EL">Emergency Leave (EL)</option><option value="AL">Annual Leave (AL)</option><option value="UL">Unpaid Leave (UL)</option></select></div></div><div><label class="lbl">Nama Staf</label><select id="edit-leave-staff" required class="field-control field-select"></select></div><div><label class="lbl">Catatan (Pilihan)</label>
-<input id="edit-leave-notes" type="text" placeholder="Contoh: Dah hantar sijil MC klinik" class="field-control" /></div><div class="space-y-2"><label class="lbl !mb-0">Lampiran Sijil MC / Dokumen</label><div id="edit-leave-existing-wrap" class="hidden bg-slate-950 border border-emerald-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><p class="text-[10px] text-emerald-400 font-semibold">Lampiran Tersimpan</p>
-<p id="edit-leave-existing-name" class="text-xs text-slate-200 truncate">-</p></div><div class="shrink-0 flex gap-1.5"><button id="edit-leave-view-existing" type="button" class="text-[11px] text-blue-300 bg-blue-500/15 px-2.5 py-1 rounded-lg">Lihat</button><button type="button" onclick="removeExistingLeaveAttachment()" class="text-[11px] text-rose-300 bg-rose-500/15 px-2.5 py-1 rounded-lg">Buang</button></div></div>
-<input id="edit-leave-cam-input" type="file" accept="image/*" capture="environment" class="hidden" /><input id="edit-leave-gal-input" type="file" accept="image/*" class="hidden" /><input id="edit-leave-doc-input" type="file" accept=".pdf,.doc,.docx,image/*" class="hidden" /><div class="grid grid-cols-3 gap-2.5"><button type="button" onclick="document.getElementById('edit-leave-cam-input').click()" class="up-btn"><span>📷</span><span class="truncate">Snap Gambar</span></button>
-<button type="button" onclick="document.getElementById('edit-leave-gal-input').click()" class="up-btn"><span>🖼️</span><span class="truncate">Galeri Foto</span></button><button type="button" onclick="document.getElementById('edit-leave-doc-input').click()" class="up-btn"><span>📄</span><span class="truncate">Fail / PDF</span></button></div><div id="edit-leave-file-preview" class="hidden bg-slate-950 border border-blue-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2"></div></div>
-<div class="pt-1 space-y-2.5"><button id="edit-leave-submit-btn" type="submit" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-sm">Simpan Perubahan</button><button type="button" onclick="deleteLeaveFromEditModal()" class="w-full h-11 bg-rose-600/20 border border-rose-500/40 text-rose-300 font-semibold rounded-xl text-xs">Padam Rekod Cuti Ini</button></div></form></div></div><div id="edit-log-modal" class="hidden modal-bg"><div class="modal-box space-y-4">
-<div class="flex items-center justify-between pb-2 border-b border-slate-800"><div><h3 class="text-base font-bold text-white">Kemaskini Catatan SV</h3><p class="text-[11px] text-slate-400">Ubah catatan atau tambah bukti</p></div><button type="button" onclick="closeEditLogModal()" class="close-x">✕</button></div><form id="edit-log-form" class="space-y-3.5 pb-4"><input id="edit-log-id" type="hidden" value="" /><div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"><div class="min-w-0">
-<label class="lbl">Nama Staf (Pilihan)</label><select id="edit-log-staff" class="field-control field-select"></select></div><div class="min-w-0"><label class="lbl">Kategori Isu</label><select id="edit-log-category" class="field-control field-select"><option value="Late/Mengular">Late / Mengular</option><option value="Timestamp">Salah Timestamp</option><option value="Teguran">Teguran Lisan</option><option value="Lain-lain">Lain-lain</option></select></div></div><div>
-<label class="lbl">Catatan Ringkas</label><input id="edit-log-notes" type="text" required class="field-control" /></div><div class="space-y-2"><label class="lbl !mb-0">Lampiran Bukti</label><div id="edit-log-existing-wrap" class="hidden bg-slate-950 border border-emerald-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><p class="text-[10px] text-emerald-400 font-semibold">Lampiran Tersimpan</p>
-<p id="edit-log-existing-name" class="text-xs text-slate-200 truncate">-</p></div><div class="shrink-0 flex gap-1.5"><button id="edit-log-view-existing" type="button" class="text-[11px] text-blue-300 bg-blue-500/15 px-2.5 py-1 rounded-lg">Lihat</button><button type="button" onclick="removeExistingLogAttachment()" class="text-[11px] text-rose-300 bg-rose-500/15 px-2.5 py-1 rounded-lg">Buang</button></div></div>
-<input id="edit-log-cam-input" type="file" accept="image/*" capture="environment" class="hidden" /><input id="edit-log-gal-input" type="file" accept="image/*" class="hidden" /><input id="edit-log-doc-input" type="file" accept=".pdf,.doc,.docx,image/*" class="hidden" /><div class="grid grid-cols-3 gap-2.5"><button type="button" onclick="document.getElementById('edit-log-cam-input').click()" class="up-btn"><span>📷</span><span class="truncate">Snap Gambar</span></button>
-<button type="button" onclick="document.getElementById('edit-log-gal-input').click()" class="up-btn"><span>🖼️</span><span class="truncate">Galeri Foto</span></button><button type="button" onclick="document.getElementById('edit-log-doc-input').click()" class="up-btn"><span>📄</span><span class="truncate">Fail / PDF</span></button></div><div id="edit-log-file-preview" class="hidden bg-slate-950 border border-blue-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2"></div></div>
-<button id="edit-log-submit-btn" type="submit" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-sm">Simpan Perubahan</button></form></div></div><div id="add-staff-modal" class="hidden modal-bg"><div class="modal-box space-y-4"><div class="flex items-center justify-between pb-2 border-b border-slate-800"><h3 id="staff-modal-title" class="text-base font-bold text-white">Tambah Staf Baru</h3><button type="button" onclick="closeAddStaffModal()" class="close-x">✕</button>
-</div><form id="add-staff-form" class="space-y-3.5 pb-4"><input id="edit-staff-no" type="hidden" value="" /><div><label class="lbl">Nama Penuh Staf</label><input id="new-staff-name" type="text" required placeholder="Contoh: AHMAD FARID" class="field-control uppercase" /></div><div class="grid grid-cols-2 gap-3.5"><div><label class="lbl">Jantina</label><select id="new-staff-gender" class="field-control field-select"><option value="M">Lelaki (M)</option><option value="F">Perempuan (F)</option>
-</select></div><div><label class="lbl">Shift</label><select id="new-staff-shift" class="field-control field-select"><option value="A">Shift A</option><option value="B">Shift B</option></select></div></div><div><div class="flex items-center justify-between mb-1.5"><label class="text-[11px] font-medium text-slate-300">Department</label><button type="button" onclick="triggerNewDeptOption()" class="text-[11px] text-blue-400 font-semibold">+ Tambah Dept Baru</button></div>
-<select id="new-staff-dept" class="field-control field-select"></select><div id="custom-dept-wrap" class="hidden mt-2"><input id="custom-dept-input" type="text" placeholder="Taip Department baru (cth: FORKLIFT)" class="field-control !border-blue-500 uppercase" /></div></div><div><div class="flex items-center justify-between mb-1.5"><label class="text-[11px] font-medium text-slate-300">Position</label>
-<button type="button" onclick="triggerNewPosOption()" class="text-[11px] text-blue-400 font-semibold">+ Tambah Position Baru</button></div><select id="new-staff-pos" class="field-control field-select"></select><div id="custom-pos-wrap" class="hidden mt-2"><input id="custom-pos-input" type="text" placeholder="Taip Position baru (cth: FORKLIFT DRIVER)" class="field-control !border-blue-500 uppercase" /></div></div><div class="pt-1 space-y-2.5">
-<button type="submit" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-sm">Simpan ke Masterlist</button><button id="btn-delete-staff" type="button" onclick="deleteStaffFromModal()" class="hidden w-full h-11 bg-rose-600/20 border border-rose-500/40 text-rose-300 font-semibold rounded-xl text-xs">Padam Staf Ini Dari Masterlist</button></div></form></div></div><div id="wa-preview-modal" class="hidden modal-bg"><div class="modal-box !max-h-[85vh] flex flex-col space-y-3">
-<div class="flex items-center justify-between pb-2 border-b border-slate-800"><h3 class="text-base font-bold text-white">Preview Laporan WhatsApp</h3><button type="button" onclick="closeWhatsAppPreview()" class="close-x">✕</button></div><pre id="wa-preview-text" class="flex-1 overflow-y-auto bg-slate-950 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-200 whitespace-pre-wrap font-mono"></pre><div class="grid grid-cols-2 gap-2.5 pt-1">
-<button type="button" onclick="copyWhatsAppText()" class="h-11 bg-slate-800 text-white font-semibold rounded-xl text-xs">📋 Copy Teks</button><button type="button" onclick="sendAttendanceToWhatsApp()" class="h-11 bg-emerald-600 text-white font-semibold rounded-xl text-xs">📲 Buka WhatsApp</button></div></div></div><div id="attachment-modal" class="hidden modal-bg"><div class="modal-box !max-h-[88vh] flex flex-col space-y-3">
-<div class="flex items-center justify-between pb-2 border-b border-slate-800"><h3 id="attachment-modal-title" class="text-sm font-bold text-white truncate pr-2">Lampiran Dokumen</h3><button type="button" onclick="closeAttachmentModal()" class="close-x">✕</button></div><div id="attachment-modal-body" class="flex-1 overflow-y-auto flex items-center justify-center bg-slate-950 border border-slate-800 rounded-2xl p-3 min-h-[200px]"></div>
-<a id="attachment-modal-open" href="#" target="_blank" rel="noopener" class="w-full h-11 flex items-center justify-center bg-blue-600 text-white font-semibold rounded-xl text-xs">Buka Fail Penuh / Muat Turun</a></div></div><script> (function() { var s = document.createElement('script'); s.src = 'app.js?v=' + Date.now(); document.body.appendChild(s); })(); if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js?v=9').then(function(r) { r.update(); }).catch(function() {}); }
-</script></body></html>
+<!DOCTYPE html>
+<html lang="ms" class="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="theme-color" content="#0f172a" />
+        <title>
+            SV Record - GSM PONSB
+        </title>
+        <link rel="manifest" href="manifest.json" />
+        <script src="https://cdn.tailwindcss.com">
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+        </script>
+        <style>
+:root {
+    color-scheme: dark;
+}
+.hidden {
+    display: none !important;
+}
+body {
+    padding-bottom: env(safe-area-inset-bottom);
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+}
+button, select, input, textarea, .card, .nav-btn, .up-btn {
+    transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+}
+button:not(:disabled):active, .nav-btn:active, .up-btn:active {
+    transform: scale(0.97);
+}
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid rgba(96, 165, 250, 0.8);
+    outline-offset: 2px;
+}
+.card:hover, .up-btn:hover {
+    border-color: #334155;
+}
+.app-main > section:not(.hidden) {
+    animation: page-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#app-section:not(.hidden) {
+    animation: app-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.modal-bg:not(.hidden) {
+    animation: modal-fade-in 220ms ease-out both;
+}
+.modal-bg:not(.hidden) .modal-box {
+    animation: sheet-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.close-x:hover {
+    background: #334155;
+    color: #f8fafc;
+    transform: rotate(6deg);
+}
+@keyframes app-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes page-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes modal-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes sheet-in {
+    from { opacity: 0; transform: translateY(18px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+.top-header {
+    padding-top: max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem));
+    padding-bottom: 0.75rem;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+}
+.app-main {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 5.25rem);
+}
+.bottom-nav {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+}
+select, input, textarea {
+    font-size: 16px !important;
+    box-sizing: border-box;
+}
+.lbl {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: #cbd5e1;
+    margin-bottom: 0.375rem;
+}
+.card {
+    background-color: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 1rem;
+    padding: 1rem;
+}
+.field-control {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 48px;
+    border-radius: 0.75rem;
+    background-color: #020617;
+    border: 1px solid #1e293b;
+    padding: 0 0.875rem;
+    color: #f8fafc;
+    -webkit-appearance: none;
+    appearance: none;
+}
+.field-control:focus {
+    outline: none;
+    border-color: #3b82f6;
+}
+.field-select {
+    padding-right: 2.5rem !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 1rem 1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.header-select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 2rem !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2393c5fd' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+    background-size: 0.9rem 0.9rem;
+}
+.field-date-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 48px;
+    border-radius: 0.75rem;
+    background-color: #020617;
+    border: 1px solid #1e293b;
+    overflow: hidden;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='1.8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 1rem 1rem;
+}
+.field-date-wrap:focus-within {
+    border-color: #3b82f6;
+}
+.field-date-input {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    background: transparent;
+    border: 0;
+    padding: 0 2.4rem 0 0.875rem;
+    margin: 0;
+    color: #f8fafc;
+    outline: none;
+}
+input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+input[type="date"]::-webkit-datetime-edit {
+    padding: 0;
+    display: flex;
+    align-items: center;
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0;
+    position: absolute;
+    right: 0;
+    width: 2.5rem;
+    height: 100%;
+    cursor: pointer;
+}
+.up-btn {
+    min-width: 0;
+    background: #020617;
+    border: 1px solid #1e293b;
+    border-radius: 0.75rem;
+    padding: 0.625rem 0.5rem;
+    font-size: 11px;
+    font-weight: 500;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+}
+.up-btn:active {
+    transform: scale(0.98);
+    background: #1e293b;
+}
+.modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+@media (min-width: 640px) {
+    .modal-bg {
+        align-items: center;
+        padding: 1rem;
+    }
+    .modal-box {
+        border-radius: 1.5rem !important;
+        border: 1px solid #1e293b !important;
+    }
+}
+.modal-box {
+    width: 100%;
+    max-width: 32rem;
+    background: #0f172a;
+    border-top: 1px solid #1e293b;
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding: 1.25rem;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+.close-x {
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: #1e293b;
+    color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+        </style>
+        <script>
+            window.forceClearCacheAndReload = async function (btnEl, keepSession) {
+                if (btnEl) {
+                    btnEl.textContent = '⏳ Sedang membuang cache...';
+                    btnEl.disabled = true;
+                }
+                var msgEl = document.getElementById('auth-msg');
+                if (msgEl) {
+                    msgEl.className = 'text-xs text-center text-blue-400 min-h-[1rem]';
+                    msgEl.textContent = 'Membersihkan cache & memuat turun versi terkini...';
+                }
+                async function doCleanup() {
+                    try {
+                        if ('caches' in window) {
+                            var ks = await caches.keys();
+                            await Promise.all(ks.map(function (k) { return caches.delete(k); }));
+                        }
+                    }
+                    catch (e) { }
+                    try {
+                        if ('serviceWorker' in navigator) {
+                            var rs = await navigator.serviceWorker.getRegistrations();
+                            await Promise.all(rs.map(function (r) { return r.unregister(); }));
+                        }
+                    }
+                    catch (e) { }
+                    try {
+                        var saved = {};
+                        if (keepSession) {
+                            for (var i = 0; i < localStorage.length; i++) {
+                                var k = localStorage.key(i);
+                                if (k && k.indexOf('sb-') === 0)
+                                    saved[k] = localStorage.getItem(k);
+                            }
+                        }
+                        localStorage.clear();
+                        sessionStorage.clear();
+                        Object.keys(saved).forEach(function (k) {
+                            localStorage.setItem(k, saved[k]);
+                        });
+                    }
+                    catch (e) { }
+                    try {
+                        await Promise.all(['./', './index.html', './app.js', './sw.js', './manifest.json', './icon.svg'].map(function (f) { return fetch(f, { cache: 'reload' }).catch(function () { }); }));
+                    }
+                    catch (e) { }
+                }
+                await Promise.race([doCleanup(), new Promise(function (r) { setTimeout(r, 1500); })]);
+                window.location.replace(window.location.pathname + '?v=' + Date.now() + '&cleared=1');
+            };
+            window.addEventListener('DOMContentLoaded', function () {
+                var p = new URLSearchParams(window.location.search);
+                if (p.get('cleared') === '1') {
+                    var m = document.getElementById('auth-msg');
+                    if (m) {
+                        m.className = 'text-xs text-center text-emerald-400 min-h-[1rem]';
+                        m.textContent = '✓ Cache dibersihkan! Versi terkini dimuatkan.';
+                    }
+                    p.delete('cleared');
+                    window.history.replaceState({}, '', window.location.pathname + (p.toString() ? '?' + p.toString() : ''));
+                }
+            });
+            
+        </script>
+    </head>
+    <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+        <div id="auth-section" class="min-h-screen flex items-center justify-center px-5">
+            <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl">
+                <div class="mb-6">
+                    <div class="w-11 h-11 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 font-bold text-lg mb-3">
+                        SV
+                    </div>
+                    <h1 class="text-2xl font-bold text-white">
+                        SV Record
+                    </h1>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Goodwill Square Malaysia • PONSB TGM (TF2)
+                    </p>
+                </div>
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label class="lbl">
+                            Email Supervisor
+                        </label>
+                        <input id="email" type="email" required placeholder="nama@email.com" class="field-control" />
+                    </div>
+                    <div>
+                        <label class="lbl">
+                            Kata Laluan
+                        </label>
+                        <input id="password" type="password" required placeholder="••••••••" class="field-control" />
+                    </div>
+                    <button id="btn-login" type="submit" class="w-full h-12 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl">
+                        Log Masuk
+                    </button>
+                    <p id="auth-msg" class="text-xs text-center text-red-400 min-h-[1rem]">
+                    </p>
+                    <button id="btn-clear-cache" type="button" onclick="window.forceClearCacheAndReload(this, false)" class="w-full h-11 bg-slate-800/80 border border-slate-700 text-slate-200 text-xs font-medium rounded-xl">
+                        ↻ Clear Cache &amp; Refresh App
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div id="app-section" class="hidden max-w-lg mx-auto pb-28">
+            <header id="top-header" class="top-header fixed top-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur-lg border-b border-slate-800">
+                <div class="max-w-lg mx-auto px-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h1 id="page-title" class="text-lg font-bold text-white truncate">
+                            Dashboard
+                        </h1>
+                        <p class="text-[11px] text-slate-400 truncate">
+                            PONSB TGM (TF2) •
+                            <span id="header-shift-label">
+                                Team A
+                            </span>
+                        </p>
+                    </div>
+                    <select id="global-shift" class="header-select h-9 shrink-0 bg-slate-950 border border-slate-700 font-semibold text-blue-300 rounded-xl pl-3">
+                        <option value="A">
+                            Team A
+                        </option>
+                        <option value="B">
+                            Team B
+                        </option>
+                    </select>
+                </div>
+            </header>
+            <main id="app-main" class="app-main px-4 space-y-5">
+                <section id="tab-home" class="space-y-4">
+                    <div class="card !p-3.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold text-white" data-i18n="reportDate">
+                                Tarikh Laporan
+                            </p>
+                            <p class="text-[11px] text-slate-400" data-i18n="selectAttendanceDate">
+                                Pilih tarikh kehadiran
+                            </p>
+                        </div>
+                        <div class="field-date-wrap !w-44 !h-10 shrink-0">
+                            <input id="dash-date" type="date" class="field-date-input" />
+                        </div>
+                    </div>
+                    <button type="button" onclick="openSummaryModal('PRESENT')" class="w-full text-left bg-gradient-to-br from-emerald-600/20 to-slate-900 border border-emerald-500/30 rounded-2xl p-4 active:scale-[0.98] transition">
+                        <div class="flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-medium text-emerald-300">
+                                    <span data-i18n="presentWork">Hadir / Masuk Kerja</span>
+                                </p>
+                                <div class="flex items-baseline gap-2 mt-1">
+                                    <span id="stat-present" class="text-3xl font-bold text-white">
+                                        0
+                                    </span>
+                                    <span id="stat-total" class="text-sm text-slate-400">
+                                        / 0 staf
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="w-12 h-12 shrink-0 rounded-2xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-xl font-bold">
+                                ✓
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-emerald-200/70 mt-2">
+                            Tekan untuk lihat senarai penuh →
+                        </p>
+                    </button>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" onclick="openSummaryModal('MC')" class="min-w-0 text-left bg-slate-900 border border-rose-500/30 rounded-2xl p-4 active:scale-[0.98]">
+                            <p class="text-xs font-medium text-rose-300 truncate">
+                                Sick Leave (MC)
+                            </p>
+                            <p id="stat-mc" class="text-2xl font-bold text-white mt-1.5">
+                                0
+                            </p>
+                            <p class="text-[10px] text-slate-400 mt-1">
+                                Lihat / Edit →
+                            </p>
+                        </button>
+                        <button type="button" onclick="openSummaryModal('EL')" class="min-w-0 text-left bg-slate-900 border border-amber-500/30 rounded-2xl p-4 active:scale-[0.98]">
+                            <p class="text-xs font-medium text-amber-300 truncate">
+                                Emergency (EL)
+                            </p>
+                            <p id="stat-el" class="text-2xl font-bold text-white mt-1.5">
+                                0
+                            </p>
+                            <p class="text-[10px] text-slate-400 mt-1">
+                                Lihat / Edit →
+                            </p>
+                        </button>
+                        <button type="button" onclick="openSummaryModal('AL')" class="min-w-0 text-left bg-slate-900 border border-sky-500/30 rounded-2xl p-4 active:scale-[0.98]">
+                            <p class="text-xs font-medium text-sky-300 truncate">
+                                Annual Leave (AL)
+                            </p>
+                            <p id="stat-al" class="text-2xl font-bold text-white mt-1.5">
+                                0
+                            </p>
+                            <p class="text-[10px] text-slate-400 mt-1">
+                                Lihat / Edit →
+                            </p>
+                        </button>
+                        <button type="button" onclick="openSummaryModal('UL')" class="min-w-0 text-left bg-slate-900 border border-purple-500/30 rounded-2xl p-4 active:scale-[0.98]">
+                            <p class="text-xs font-medium text-purple-300 truncate">
+                                Unpaid Leave (UL)
+                            </p>
+                            <p id="stat-ul" class="text-2xl font-bold text-white mt-1.5">
+                                0
+                            </p>
+                            <p class="text-[10px] text-slate-400 mt-1">
+                                Lihat / Edit →
+                            </p>
+                        </button>
+                    </div>
+                    <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 space-y-3">
+                        <div>
+                            <h3 class="text-sm font-semibold text-white">
+                                Laporan Kehadiran WhatsApp
+                            </h3>
+                            <p class="text-[11px] text-slate-400">
+                                Format rasmi GSM • PONSB TGM (TF2)
+                            </p>
+                        </div>
+                        <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+                            <input id="wa-merge-sps" type="checkbox" class="w-4 h-4 shrink-0 rounded accent-emerald-500" />
+                            <span>
+                                Gabung semua sub-bahagian SPS menjadi
+                                <b>
+                                    SPS
+                                </b>
+                            </span>
+                        </label>
+                        <div class="flex gap-2.5">
+                            <button type="button" onclick="sendAttendanceToWhatsApp()" class="flex-1 h-11 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 rounded-xl text-xs flex items-center justify-center gap-2">
+                                <span>
+                                    📲
+                                </span>
+                                <span>
+                                    Hantar ke WhatsApp
+                                </span>
+                            </button>
+                            <button type="button" onclick="openWhatsAppPreview()" class="h-11 bg-slate-800 text-slate-200 font-medium px-4 rounded-xl text-xs shrink-0">
+                                Preview
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="mb-3">
+                            <h3 class="text-sm font-semibold text-white" data-i18n="absentToday">
+                                Tidak Hadir Hari Ini
+                            </h3>
+                            <p class="text-[11px] text-slate-400">
+                                Tekan Edit untuk kemas kini atau muat naik dokumen
+                            </p>
+                        </div>
+                        <div id="dash-leave-list" class="space-y-2.5">
+                            <p class="text-xs text-slate-400">
+                                Semua staf hadir (tiada rekod cuti).
+                            </p>
+                        </div>
+                    </div>
+                </section>
+                <section id="tab-attendance" class="hidden space-y-4">
+                    <div class="card space-y-3.5">
+                        <div>
+                            <h2 class="text-sm font-semibold text-white" data-i18n="teamAttendance">
+                                Kehadiran Pasukan
+                            </h2>
+                            <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="teamAttendanceHint">
+                                Tetapkan pasukan dan jadual, kemudian simpan tanpa senarai panjang.
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div class="min-w-0">
+                                <label class="lbl" for="attendance-date" data-i18n="attendanceDate">
+                                    Tarikh Kehadiran
+                                </label>
+                                <div class="field-date-wrap">
+                                    <input id="attendance-date" type="date" required class="field-date-input" />
+                                </div>
+                            </div>
+                            <div class="min-w-0">
+                                <label class="lbl" for="team-filter" data-i18n="team">
+                                    Pasukan / Team
+                                </label>
+                                <select id="team-filter" class="field-control field-select">
+                                    <option value="A" data-i18n="teamA">Team A</option>
+                                    <option value="B" data-i18n="teamB">Team B</option>
+                                </select>
+                            </div>
+                            <div class="min-w-0">
+                                <label class="lbl" for="scheduled-shift" data-i18n="weeklySchedule">
+                                    Jadual Mingguan
+                                </label>
+                                <select id="scheduled-shift" class="field-control field-select">
+                                    <option value="NIGHT" data-i18n="night">NIGHT / MALAM</option>
+                                    <option value="DAY" data-i18n="day">DAY / SIANG</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="edit-attendance-btn" type="button" class="w-full h-12 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl text-sm" data-i18n="editAttendance">
+                            Edit Kehadiran
+                        </button>
+                    </div>
+                    <form id="leave-form" class="card space-y-3.5">
+                        <div>
+                            <h2 class="text-sm font-semibold text-white">
+                                Rekod MC / Cuti Staf
+                            </h2>
+                            <p class="text-[11px] text-slate-400 mt-0.5">
+                                Supervisor &amp; Leader di atas, staf lain ikut A–Z.
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="min-w-0">
+                                <label class="lbl">
+                                    Tarikh
+                                </label>
+                                <div class="field-date-wrap">
+                                    <input id="leave-date" type="date" required class="field-date-input" />
+                                </div>
+                            </div>
+                            <div class="min-w-0">
+                                <label class="lbl">
+                                    Jenis Cuti
+                                </label>
+                                <select id="leave-type" class="field-control field-select">
+                                    <option value="MC">
+                                        Sick Leave (MC)
+                                    </option>
+                                    <option value="EL">
+                                        Emergency Leave (EL)
+                                    </option>
+                                    <option value="AL">
+                                        Annual Leave (AL)
+                                    </option>
+                                    <option value="UL">
+                                        Unpaid Leave (UL)
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="lbl">
+                                Pilih Nama Staf (Masterlist A–Z)
+                            </label>
+                            <select id="leave-staff" required class="field-control field-select">
+                                <option value="">
+                                    -- Memuatkan senarai staf --
+                                </option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="lbl">
+                                Catatan (Pilihan)
+                            </label>
+                            <input id="leave-notes" type="text" placeholder="Contoh: Demam, ada sijil MC klinik" class="field-control" />
+                        </div>
+                        <div class="space-y-2">
+                            <label class="lbl !mb-0">
+                                Lampiran Sijil MC / Dokumen (Pilihan)
+                            </label>
+                            <input id="leave-upload-input" type="file" accept="image/*,.pdf,.doc,.docx" class="hidden" />
+                            <button type="button" onclick="document.getElementById('leave-upload-input').click()" class="w-full h-12 rounded-xl border border-blue-500/30 bg-blue-500/10 text-blue-300 text-sm font-semibold flex items-center justify-center gap-2">
+                                <span>📎</span>
+                                <span data-i18n="selectAttachment">Pilih / Ambil Lampiran</span>
+                            </button>
+                            <div id="leave-file-preview" class="hidden bg-slate-950 border border-blue-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                            </div>
+                        </div>
+                        <button id="leave-submit-btn" type="submit" class="w-full h-12 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl text-sm">
+                            Simpan Rekod Cuti / MC
+                        </button>
+                    </form>
+                    <form id="log-form" class="card space-y-3.5">
+                        <div>
+                            <h2 class="text-sm font-semibold text-white">
+                                Rekod Teguran / Salah Timestamp
+                            </h2>
+                            <p class="text-[11px] text-slate-400 mt-0.5">
+                                Rekod disiplin, kelewatan, atau isu punch card.
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="min-w-0">
+                                <label class="lbl">
+                                    Nama Staf (Pilihan)
+                                </label>
+                                <select id="log-staff" class="field-control field-select">
+                                </select>
+                            </div>
+                            <div class="min-w-0">
+                                <label class="lbl">
+                                    Kategori Isu
+                                </label>
+                                <select id="log-category" class="field-control field-select">
+                                    <option value="Late/Mengular">
+                                        Late / Mengular
+                                    </option>
+                                    <option value="Timestamp">
+                                        Salah Timestamp
+                                    </option>
+                                    <option value="Teguran">
+                                        Teguran Lisan
+                                    </option>
+                                    <option value="Lain-lain">
+                                        Lain-lain
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="lbl">
+                                Catatan Ringkas
+                            </label>
+                            <input id="log-notes" type="text" required placeholder="Catatan ringkas isu..." class="field-control" />
+                        </div>
+                        <div class="space-y-2">
+                            <label class="lbl !mb-0">
+                                Lampiran Bukti (Pilihan)
+                            </label>
+                            <input id="log-cam-input" type="file" accept="image/*" capture="environment" class="hidden" />
+                            <input id="log-gal-input" type="file" accept="image/*" class="hidden" />
+                            <input id="log-doc-input" type="file" accept=".pdf,.doc,.docx,image/*" class="hidden" />
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <button type="button" onclick="document.getElementById('log-cam-input').click()" class="up-btn">
+                                    <span>
+                                        📷
+                                    </span>
+                                    <span class="truncate">
+                                        Snap Gambar
+                                    </span>
+                                </button>
+                                <button type="button" onclick="document.getElementById('log-gal-input').click()" class="up-btn">
+                                    <span>
+                                        🖼️
+                                    </span>
+                                    <span class="truncate">
+                                        Galeri Foto
+                                    </span>
+                                </button>
+                                <button type="button" onclick="document.getElementById('log-doc-input').click()" class="up-btn">
+                                    <span>
+                                        📄
+                                    </span>
+                                    <span class="truncate">
+                                        Fail / PDF
+                                    </span>
+                                </button>
+                            </div>
+                            <div id="log-file-preview" class="hidden bg-slate-950 border border-blue-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                            </div>
+                        </div>
+                        <button id="log-submit-btn" type="submit" class="w-full h-11 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl text-xs">
+                            Simpan Catatan SV
+                        </button>
+                    </form>
+                    <div class="space-y-2">
+                        <h3 class="text-sm font-semibold text-white" data-i18n="leaveHistory">
+                            Rekod Cuti Pada Tarikh Ini
+                        </h3>
+                        <div id="recent-leaves-list" class="space-y-2.5">
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-sm font-semibold text-white" data-i18n="svHistory">
+                            Catatan SV Pada Tarikh Ini
+                        </h3>
+                        <div id="recent-logs-list" class="space-y-2.5">
+                        </div>
+                    </div>
+                </section>
+                <section id="tab-staff" class="hidden space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <input id="staff-search" type="search" placeholder="Cari nama atau dept..." class="field-control !bg-slate-900 flex-1" />
+                        <button type="button" onclick="openAddStaffModal()" class="h-12 shrink-0 bg-blue-600 text-white text-xs font-semibold px-4 rounded-xl" data-i18n="add">
+                            + Tambah
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-400">
+                        Menunjukkan
+                        <span id="staff-count-label">
+                            0
+                        </span>
+                        staf (SV &amp;
+Leader di atas, lain-lain A–Z).
+                    </p>
+                    <div id="staff-list-container" class="space-y-2">
+                    </div>
+                </section>
+                <section id="tab-settings" class="hidden space-y-4">
+                    <div class="card space-y-3">
+                        <div>
+                            <p class="text-xs text-slate-400" data-i18n="language">
+                                Bahasa / Language
+                            </p>
+                            <p class="text-sm font-semibold text-white" data-i18n="languageHint">
+                                Pilih bahasa aplikasi
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5" role="group" aria-label="Language">
+                            <button id="lang-ms" type="button" class="h-11 rounded-xl border border-slate-700 bg-slate-800 text-slate-200 text-sm font-semibold">
+                                Bahasa Melayu
+                            </button>
+                            <button id="lang-en" type="button" class="h-11 rounded-xl border border-slate-700 bg-slate-800 text-slate-200 text-sm font-semibold">
+                                English
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card space-y-2">
+                        <p class="text-xs text-slate-400" data-i18n="loginAccount">
+                            Akaun Log Masuk
+                        </p>
+                        <p id="settings-email" class="text-sm font-semibold text-white break-all">
+                            -
+                        </p>
+                        <p class="text-[11px] text-emerald-400">
+                            ● Disambung ke Supabase Masterlist &amp; Storage
+                        </p>
+                    </div>
+                    <div class="card space-y-3">
+                        <h3 class="text-sm font-semibold text-white" data-i18n="actions">
+                            Tindakan
+                        </h3>
+                        <button type="button" onclick="refreshAllData()" class="w-full h-12 bg-slate-800 text-white text-sm font-medium rounded-xl" data-i18n="refreshData">
+                            ↻ Muat Semula Data Terkini
+                        </button>
+                        <button type="button" onclick="window.forceClearCacheAndReload(this, true)" class="w-full h-12 bg-slate-800/70 border border-slate-700 text-slate-300 text-sm font-medium rounded-xl" data-i18n="clearCache">
+                            🧹 Clear Cache &amp; Refresh App
+                        </button>
+                        <button id="btn-logout" type="button" class="w-full h-12 bg-rose-600/20 border border-rose-500/40 text-rose-300 text-sm font-semibold rounded-xl" data-i18n="logout">
+                            Log Keluar
+                        </button>
+                    </div>
+                </section>
+            </main>
+            <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800">
+                <div class="max-w-lg mx-auto grid grid-cols-4 pt-2">
+                    <button type="button" data-tab="home" class="nav-btn flex flex-col items-center gap-1 py-1 text-blue-400">
+                        <span class="text-lg">
+                            🏠
+                        </span>
+                        <span class="text-[10px] font-medium" data-i18n="home">
+                            Home
+                        </span>
+                    </button>
+                    <button type="button" data-tab="attendance" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
+                        <span class="text-lg">
+                            📝
+                        </span>
+                        <span class="text-[10px] font-medium" data-i18n="attendance">
+                            Kehadiran
+                        </span>
+                    </button>
+                    <button type="button" data-tab="staff" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
+                        <span class="text-lg">
+                            👥
+                        </span>
+                        <span class="text-[10px] font-medium" data-i18n="staff">
+                            Staff
+                        </span>
+                    </button>
+                    <button type="button" data-tab="settings" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
+                        <span class="text-lg">
+                            ⚙️
+                        </span>
+                        <span class="text-[10px] font-medium" data-i18n="settings">
+                            Tetapan
+                        </span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+        <div id="attendance-edit-modal" class="hidden modal-bg">
+            <div class="modal-box space-y-4">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <div>
+                        <h3 class="text-base font-bold text-white" data-i18n="editAttendance">
+                            Edit Kehadiran
+                        </h3>
+                        <p id="attendance-edit-summary" class="text-[11px] text-slate-400">
+                        </p>
+                    </div>
+                    <button type="button" onclick="closeAttendanceEditModal()" class="close-x">✕</button>
+                </div>
+                <div id="attendance-staff-list" class="max-h-[58vh] overflow-y-auto space-y-2">
+                </div>
+                <button id="save-attendance-btn" type="button" class="w-full h-12 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-sm" data-i18n="saveAttendance">
+                    Simpan Kehadiran
+                </button>
+            </div>
+        </div>
+        <div id="detail-modal" class="hidden modal-bg">
+            <div class="modal-box !max-h-[80vh] flex flex-col">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                    <h3 id="modal-title" class="text-base font-bold text-white">
+                        Senarai Staf
+                    </h3>
+                    <button type="button" onclick="closeSummaryModal()" class="close-x">
+                        ✕
+                    </button>
+                </div>
+                <div id="modal-body" class="overflow-y-auto pt-3 space-y-2 pb-6">
+                </div>
+            </div>
+        </div>
+        <div id="edit-leave-modal" class="hidden modal-bg">
+            <div class="modal-box space-y-4">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <div>
+                        <h3 class="text-base font-bold text-white">
+                            Kemaskini Rekod Cuti / MC
+                        </h3>
+                        <p class="text-[11px] text-slate-400">
+                            Ubah cuti atau tambah dokumen
+                        </p>
+                    </div>
+                    <button type="button" onclick="closeEditLeaveModal()" class="close-x">
+                        ✕
+                    </button>
+                </div>
+                <form id="edit-leave-form" class="space-y-3.5 pb-4">
+                    <input id="edit-leave-id" type="hidden" value="" />
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="min-w-0">
+                            <label class="lbl">
+                                Tarikh
+                            </label>
+                            <div class="field-date-wrap">
+                                <input id="edit-leave-date" type="date" required class="field-date-input" />
+                            </div>
+                        </div>
+                        <div class="min-w-0">
+                            <label class="lbl">
+                                Jenis Cuti
+                            </label>
+                            <select id="edit-leave-type" class="field-control field-select">
+                                <option value="MC">
+                                    Sick Leave (MC)
+                                </option>
+                                <option value="EL">
+                                    Emergency Leave (EL)
+                                </option>
+                                <option value="AL">
+                                    Annual Leave (AL)
+                                </option>
+                                <option value="UL">
+                                    Unpaid Leave (UL)
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="lbl">
+                            Nama Staf
+                        </label>
+                        <select id="edit-leave-staff" required class="field-control field-select">
+                        </select>
+                    </div>
+                    <div>
+                        <label class="lbl">
+                            Catatan (Pilihan)
+                        </label>
+                        <input id="edit-leave-notes" type="text" placeholder="Contoh: Dah hantar sijil MC klinik" class="field-control" />
+                    </div>
+                    <div class="space-y-2">
+                        <label class="lbl !mb-0">
+                            Lampiran Sijil MC / Dokumen
+                        </label>
+                        <div id="edit-leave-existing-wrap" class="hidden bg-slate-950 border border-emerald-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[10px] text-emerald-400 font-semibold">
+                                    Lampiran Tersimpan
+                                </p>
+                                <p id="edit-leave-existing-name" class="text-xs text-slate-200 truncate">
+                                    -
+                                </p>
+                            </div>
+                            <div class="shrink-0 flex gap-1.5">
+                                <button id="edit-leave-view-existing" type="button" class="text-[11px] text-blue-300 bg-blue-500/15 px-2.5 py-1 rounded-lg">
+                                    Lihat
+                                </button>
+                                <button type="button" onclick="removeExistingLeaveAttachment()" class="text-[11px] text-rose-300 bg-rose-500/15 px-2.5 py-1 rounded-lg">
+                                    Buang
+                                </button>
+                            </div>
+                        </div>
+                        <input id="edit-leave-upload-input" type="file" accept="image/*,.pdf,.doc,.docx" class="hidden" />
+                        <button type="button" onclick="document.getElementById('edit-leave-upload-input').click()" class="w-full h-12 rounded-xl border border-blue-500/30 bg-blue-500/10 text-blue-300 text-sm font-semibold flex items-center justify-center gap-2">
+                            <span>📎</span>
+                            <span data-i18n="selectAttachment">Pilih / Ambil Lampiran Baharu</span>
+                        </button>
+                        <div id="edit-leave-file-preview" class="hidden bg-slate-950 border border-blue-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        </div>
+                    </div>
+                    <div class="pt-1 space-y-2.5">
+                        <button id="edit-leave-submit-btn" type="submit" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-sm">
+                            Simpan Perubahan
+                        </button>
+                        <button type="button" onclick="deleteLeaveFromEditModal()" class="w-full h-11 bg-rose-600/20 border border-rose-500/40 text-rose-300 font-semibold rounded-xl text-xs">
+                            Padam Rekod Cuti Ini
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div id="edit-log-modal" class="hidden modal-bg">
+            <div class="modal-box space-y-4">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <div>
+                        <h3 class="text-base font-bold text-white">
+                            Kemaskini Catatan SV
+                        </h3>
+                        <p class="text-[11px] text-slate-400">
+                            Ubah catatan atau tambah bukti
+                        </p>
+                    </div>
+                    <button type="button" onclick="closeEditLogModal()" class="close-x">
+                        ✕
+                    </button>
+                </div>
+                <form id="edit-log-form" class="space-y-3.5 pb-4">
+                    <input id="edit-log-id" type="hidden" value="" />
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="min-w-0">
+                            <label class="lbl">
+                                Nama Staf (Pilihan)
+                            </label>
+                            <select id="edit-log-staff" class="field-control field-select">
+                            </select>
+                        </div>
+                        <div class="min-w-0">
+                            <label class="lbl">
+                                Kategori Isu
+                            </label>
+                            <select id="edit-log-category" class="field-control field-select">
+                                <option value="Late/Mengular">
+                                    Late / Mengular
+                                </option>
+                                <option value="Timestamp">
+                                    Salah Timestamp
+                                </option>
+                                <option value="Teguran">
+                                    Teguran Lisan
+                                </option>
+                                <option value="Lain-lain">
+                                    Lain-lain
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="lbl">
+                            Catatan Ringkas
+                        </label>
+                        <input id="edit-log-notes" type="text" required class="field-control" />
+                    </div>
+                    <div class="space-y-2">
+                        <label class="lbl !mb-0">
+                            Lampiran Bukti
+                        </label>
+                        <div id="edit-log-existing-wrap" class="hidden bg-slate-950 border border-emerald-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[10px] text-emerald-400 font-semibold">
+                                    Lampiran Tersimpan
+                                </p>
+                                <p id="edit-log-existing-name" class="text-xs text-slate-200 truncate">
+                                    -
+                                </p>
+                            </div>
+                            <div class="shrink-0 flex gap-1.5">
+                                <button id="edit-log-view-existing" type="button" class="text-[11px] text-blue-300 bg-blue-500/15 px-2.5 py-1 rounded-lg">
+                                    Lihat
+                                </button>
+                                <button type="button" onclick="removeExistingLogAttachment()" class="text-[11px] text-rose-300 bg-rose-500/15 px-2.5 py-1 rounded-lg">
+                                    Buang
+                                </button>
+                            </div>
+                        </div>
+                        <input id="edit-log-cam-input" type="file" accept="image/*" capture="environment" class="hidden" />
+                        <input id="edit-log-gal-input" type="file" accept="image/*" class="hidden" />
+                        <input id="edit-log-doc-input" type="file" accept=".pdf,.doc,.docx,image/*" class="hidden" />
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button type="button" onclick="document.getElementById('edit-log-cam-input').click()" class="up-btn">
+                                <span>
+                                    📷
+                                </span>
+                                <span class="truncate">
+                                    Snap Gambar
+                                </span>
+                            </button>
+                            <button type="button" onclick="document.getElementById('edit-log-gal-input').click()" class="up-btn">
+                                <span>
+                                    🖼️
+                                </span>
+                                <span class="truncate">
+                                    Galeri Foto
+                                </span>
+                            </button>
+                            <button type="button" onclick="document.getElementById('edit-log-doc-input').click()" class="up-btn">
+                                <span>
+                                    📄
+                                </span>
+                                <span class="truncate">
+                                    Fail / PDF
+                                </span>
+                            </button>
+                        </div>
+                        <div id="edit-log-file-preview" class="hidden bg-slate-950 border border-blue-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        </div>
+                    </div>
+                    <button id="edit-log-submit-btn" type="submit" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-sm">
+                        Simpan Perubahan
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div id="add-staff-modal" class="hidden modal-bg">
+            <div class="modal-box space-y-4">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <h3 id="staff-modal-title" class="text-base font-bold text-white">
+                        Tambah Staf Baru
+                    </h3>
+                    <button type="button" onclick="closeAddStaffModal()" class="close-x">
+                        ✕
+                    </button>
+                </div>
+                <form id="add-staff-form" class="space-y-3.5 pb-4">
+                    <input id="edit-staff-no" type="hidden" value="" />
+                    <div>
+                        <label class="lbl">
+                            Nama Penuh Staf
+                        </label>
+                        <input id="new-staff-name" type="text" required placeholder="Contoh: AHMAD FARID" class="field-control uppercase" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="lbl">
+                                Jantina
+                            </label>
+                            <select id="new-staff-gender" class="field-control field-select">
+                                <option value="M">
+                                    Lelaki (M)
+                                </option>
+                                <option value="F">
+                                    Perempuan (F)
+                                </option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="lbl">
+                                Pasukan Asas
+                            </label>
+                            <select id="new-staff-team" class="field-control field-select">
+                                <option value="A">Team A</option>
+                                <option value="B">Team B</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="lbl">
+                            Shift Masterlist
+                        </label>
+                        <select id="new-staff-shift" class="field-control field-select">
+                            <option value="A">Shift A</option>
+                            <option value="B">Shift B</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="text-[11px] font-medium text-slate-300">
+                                Department
+                            </label>
+                            <button type="button" onclick="triggerNewDeptOption()" class="text-[11px] text-blue-400 font-semibold">
+                                + Tambah Dept Baru
+                            </button>
+                        </div>
+                        <select id="new-staff-dept" class="field-control field-select">
+                        </select>
+                        <div id="custom-dept-wrap" class="hidden mt-2">
+                            <input id="custom-dept-input" type="text" placeholder="Taip Department baru (cth: FORKLIFT)" class="field-control !border-blue-500 uppercase" />
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="text-[11px] font-medium text-slate-300">
+                                Position
+                            </label>
+                            <button type="button" onclick="triggerNewPosOption()" class="text-[11px] text-blue-400 font-semibold">
+                                + Tambah Position Baru
+                            </button>
+                        </div>
+                        <select id="new-staff-pos" class="field-control field-select">
+                        </select>
+                        <div id="custom-pos-wrap" class="hidden mt-2">
+                            <input id="custom-pos-input" type="text" placeholder="Taip Position baru (cth: FORKLIFT DRIVER)" class="field-control !border-blue-500 uppercase" />
+                        </div>
+                    </div>
+                    <div class="pt-1 space-y-2.5">
+                        <button type="submit" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-sm">
+                            Simpan ke Masterlist
+                        </button>
+                        <button id="btn-delete-staff" type="button" onclick="deleteStaffFromModal()" class="hidden w-full h-11 bg-rose-600/20 border border-rose-500/40 text-rose-300 font-semibold rounded-xl text-xs">
+                            Padam Staf Ini Dari Masterlist
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div id="wa-preview-modal" class="hidden modal-bg">
+            <div class="modal-box !max-h-[85vh] flex flex-col space-y-3">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <h3 class="text-base font-bold text-white">
+                        Preview Laporan WhatsApp
+                    </h3>
+                    <button type="button" onclick="closeWhatsAppPreview()" class="close-x">
+                        ✕
+                    </button>
+                </div>
+                <pre id="wa-preview-text" class="flex-1 overflow-y-auto bg-slate-950 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-200 whitespace-pre-wrap font-mono">
+                </pre>
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" onclick="copyWhatsAppText()" class="h-11 bg-slate-800 text-white font-semibold rounded-xl text-xs">
+                        📋 Copy Teks
+                    </button>
+                    <button type="button" onclick="sendAttendanceToWhatsApp()" class="h-11 bg-emerald-600 text-white font-semibold rounded-xl text-xs">
+                        📲 Buka WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="attachment-modal" class="hidden modal-bg">
+            <div class="modal-box !max-h-[88vh] flex flex-col space-y-3">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <h3 id="attachment-modal-title" class="text-sm font-bold text-white truncate pr-2">
+                        Lampiran Dokumen
+                    </h3>
+                    <button type="button" onclick="closeAttachmentModal()" class="close-x">
+                        ✕
+                    </button>
+                </div>
+                <div id="attachment-modal-body" class="flex-1 overflow-y-auto flex items-center justify-center bg-slate-950 border border-slate-800 rounded-2xl p-3 min-h-[200px]">
+                </div>
+                <a id="attachment-modal-open" href="#" target="_blank" rel="noopener" class="w-full h-11 flex items-center justify-center bg-blue-600 text-white font-semibold rounded-xl text-xs">
+                    Buka Fail Penuh / Muat Turun
+                </a>
+            </div>
+        </div>
+        <script>
+            (function () { var s = document.createElement('script'); s.src = 'app.js?v=' + Date.now(); document.body.appendChild(s); })();
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js?v=34').then(function (r) { r.update(); }).catch(function () { });
+            }
+            
+        </script>
+    </body>
+</html>
