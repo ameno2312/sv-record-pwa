@@ -869,6 +869,40 @@ else {
     closeAddStaffModal();
     await refreshAllData();
 } };
+async function saveStaffMasterlistRecord(payload, staffNo = null) {
+    const teamFields = ['team_code', 'team', 'base_team'];
+    let teamFieldIndex = 0;
+    let savePayload = { ...payload };
+
+    while (true) {
+        const query = supabaseClient.from('staff_masterlist');
+        const result = staffNo
+            ? await query.update(savePayload).eq('staff_no', staffNo)
+            : await query.insert([savePayload]);
+
+        if (!result.error)
+            return result;
+
+        const missingTeamField = teamFields.find((field) =>
+            result.error.message?.includes(`'${field}'`) && /column.*(not found|does not exist)|schema cache/i.test(result.error.message)
+        );
+        if (!missingTeamField)
+            return result;
+
+        if (teamFieldIndex < teamFields.length) {
+            delete savePayload[teamFields[teamFieldIndex]];
+            teamFieldIndex++;
+        }
+        else {
+            savePayload.shift = payload.team_code;
+            return staffNo
+                ? await supabaseClient.from('staff_masterlist').update(savePayload).eq('staff_no', staffNo)
+                : await supabaseClient.from('staff_masterlist').insert([savePayload]);
+        }
+
+        savePayload[teamFields[teamFieldIndex]] = payload.team_code;
+    }
+}
 document.getElementById('add-staff-form').addEventListener('submit', async (e) => { e.preventDefault(); let dept = deptSelectEl.value; if (dept === '__NEW__') {
     dept = document.getElementById('custom-dept-input').value.trim().toUpperCase();
     if (!dept) {
@@ -882,7 +916,7 @@ document.getElementById('add-staff-form').addEventListener('submit', async (e) =
         return;
     }
 } const editNoVal = document.getElementById('edit-staff-no').value, payload = { name: document.getElementById('new-staff-name').value.trim().toUpperCase(), gender: document.getElementById('new-staff-gender').value, shift: document.getElementById('new-staff-shift').value, team_code: document.getElementById('new-staff-team').value, department: dept, position: pos }; if (editNoVal) {
-    const { error } = await supabaseClient.from('staff_masterlist').update(payload).eq('staff_no', parseInt(editNoVal, 10));
+    const { error } = await saveStaffMasterlistRecord(payload, parseInt(editNoVal, 10));
     if (error) {
         alert('Gagal kemaskini staf: ' + error.message);
         return;
@@ -893,7 +927,7 @@ document.getElementById('add-staff-form').addEventListener('submit', async (e) =
 }
 else {
     const maxNo = allStaff.reduce((m, s) => Math.max(m, s.staff_no || 0), 0), ns = { staff_no: maxNo + 1, ...payload };
-    const { error } = await supabaseClient.from('staff_masterlist').insert([ns]);
+    const { error } = await saveStaffMasterlistRecord(ns);
     if (error) {
         alert('Gagal tambah staf: ' + error.message);
         return;
